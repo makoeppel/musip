@@ -252,30 +252,27 @@ void setup_history() {
     std::vector<std::string> swb_hit_rate;
     std::vector<std::string> swb_sop_rate;
     std::vector<std::string> swb_sub_rate;
-    std::vector<std::string> swb_eop_rate;
     for ( int i= 0; i < N_FEBS; i++ ) {
         feb_hit_rate.push_back("Quads/RCNT:FEB HIT " + std::to_string(i) + " RATE");
         swb_hit_rate.push_back("Quads/RCNT:HIT " + std::to_string(i) + " RATE");
         swb_sop_rate.push_back("Quads/RCNT:SOP " + std::to_string(i) + " RATE");
-        swb_sub_rate.push_back("Quads/RCNT:SUP " + std::to_string(i) + " RATE");
-        swb_eop_rate.push_back("Quads/RCNT:EOP " + std::to_string(i) + " RATE");
+        swb_sub_rate.push_back("Quads/RCNT:SUB " + std::to_string(i) + " RATE");
     }
     hs_define_panel("Readout", "FEB Hit Rates", feb_hit_rate);
     hs_define_panel("Readout", "SWB Hit Rates", swb_hit_rate);
     hs_define_panel("Readout", "SWB SOP Rates", swb_sop_rate);
     hs_define_panel("Readout", "SWB SUB Rates", swb_sub_rate);
-    hs_define_panel("Readout", "SWB EOP Rates", swb_eop_rate);
 
     std::vector<std::string> readout_rate;
     readout_rate.push_back("Quads/RCNT:MUX RATE");
     readout_rate.push_back("Quads/RCNT:DMA RATE");
     readout_rate.push_back("Quads/RCNT:READOUT RATE");
-    hs_define_panel("Readout", "SWB DMA/Event Rate", swb_eop_rate);
+    hs_define_panel("Readout", "SWB DMA RATE", readout_rate);
 
     std::vector<std::string> readout_error;
     readout_error.push_back("Quads/RCNT:DMA FULL");
     readout_error.push_back("Quads/RCNT:DMA SKIP");
-    hs_define_panel("Readout", "SWB DMA/Event Errors", readout_error);
+    hs_define_panel("Readout", "SWB DMA Errors", readout_error);
 
     // lvds
     for (uint32_t i = 0; i < N_FEBS; i++) {
@@ -677,6 +674,9 @@ int frontend_init() {
 }
 
 int read_sc_event(char* pevent, int off) {
+
+    // read error for mux
+    m_settings["Readout"]["MUX_ERROR"] = mup->read_register_ro(MUSIP_MUX_ERROR_REGISTER_R);
 
     // fill SSFE bank
     ssfe_banks.clear();
