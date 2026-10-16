@@ -369,8 +369,8 @@ void AnaQuadHistos::EndRun(TARunInfo* runinfo) {
     printf("AnaQuadHistos::EndRun, run %d, file %s\n", runinfo->fRunNo, runinfo->fFileName.c_str());
 
     // write mask file
-    std::string path = "/home/pinky/bt2026/musip/output/maskfiles_analyzer";
-    for ( int index = 0; index < 8; index++ ) {
+    std::string path = "/home/musip/musip/online/maskfiles_analyzer";
+    for ( int index = 0; index < 24; index++ ) {
         mask_files[index] = create_mask_file(hitmaps[index]->asRootObject("myHistogram", "My histogram title").get(), index, 0.5);
 
         std::string data = "/mask_" + std::to_string(index) + "_run_" + std::to_string(runinfo->fRunNo) + ".bin";
