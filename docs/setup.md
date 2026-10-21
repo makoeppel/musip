@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-* openSUSE Leap 15.6 (recommended)
+* RHEL 9 (recommended)
 * Root access required
 * Minimum:
   * 32 GB RAM (required for Arria 10 firmware compilation)
