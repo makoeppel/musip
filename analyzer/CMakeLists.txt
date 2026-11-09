@@ -4,9 +4,12 @@ set(minalyzer_analyzers_headers
     hits.h
     HitVectorFlowEvent.h
     AnaFillHits.h
+    AnaHitTree.h
     #AnaMusip.h
     AnaQuadHistos.h
+    AnaHitTree.h
     AnaMutrigHistos.h
+    AnaTriggerHistos.h
     json.h
     root_helpers.h
 )
@@ -14,9 +17,12 @@ set(minalyzer_analyzers_headers
 set(minalyzer_analyzers_sources
     HitVectorFlowEvent.cpp
     AnaFillHits.cpp
+    AnaHitTree.cpp
     #AnaMusip.cpp
     AnaQuadHistos.cpp
+    AnaHitTree.cpp
     AnaMutrigHistos.cpp
+    AnaTriggerHistos.cpp
 )
 
 #
@@ -35,6 +41,8 @@ target_link_libraries(minalyzer_analyzers PUBLIC
     ROOT::Hist
     ROOT::ROOTNTuple
     ROOT::ROOTNTupleUtil
+    ROOT::Graf
+    ROOT::Gpad
 )
 
 # I'm not entirely convinced these defines are necessary, but I don't want

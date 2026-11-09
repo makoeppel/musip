@@ -38,8 +38,8 @@
 #include <pwd.h>
 
 // clang-format off
-#include <midas.h>
-#include <history.h>
+#include "midas.h"
+#include "history.h"
 // clang-format on
 #include "DummyFEBSlowcontrolInterface.h"
 #include "FEBSlowcontrolInterface.h"
@@ -64,7 +64,6 @@ midas::odb m_settings;
 midas::odb m_variables;
 
 uint8_t bitpattern_mupix[N_BYTES_MUPIX] = {};
-uint8_t bitpattern_mutrig[N_BYTES_MUTRIG] = {};
 mudaq::DmaMudaqDevice* mup = nullptr;
 std::vector<uint32_t> readout_banks = {};
 std::vector<uint32_t> feb_hits = {0,0,0,0};
@@ -72,6 +71,7 @@ std::vector<uint32_t> feb_hits_last = {0,0,0,0};
 std::vector<uint32_t> feb_rates_mutrig = {0,0,0,0};
 std::vector<uint32_t> feb_prev_lvds_err(N_FEBS*MAX_LVDS_LINKS_PER_FEB, 0);
 std::vector<uint32_t> lvds_banks = {};
+std::vector<uint32_t> sma_counter_banks = {};
 std::vector<float> ssfe_banks = {};
 std::vector<uint32_t> matrix_banks = {};
 std::vector<uint32_t> adc_banks = {};
@@ -186,6 +186,11 @@ void init_banks() {
     names.push_back("DMA SKIP");
     names.push_back("DMA FULL");
     names.push_back("READOUT RATE");
+    names.push_back("Sorter InTime FEB 0");
+    names.push_back("Sorter OutTime FEB 0");
+    names.push_back("Sorter Over FEB 0");
+    names.push_back("Sorter Out FEB 0");
+
     quads_settings[namename] = names;
 
     // setup PCLS bank
@@ -223,10 +228,12 @@ void init_banks() {
     std::string nameMTCH = std::string("Names MTCH");
     std::string nameMTCF = std::string("Names MTCF");
     std::string nameMTCE = std::string("Names MTCE");
+    std::string nameMTTM = std::string("Names MTTM");
     std::vector<std::string> namesMTCR;
     std::vector<std::string> namesMTCH;
     std::vector<std::string> namesMTCF;
     std::vector<std::string> namesMTCE;
+    std::vector<std::string> namesMTTM;
     int globalch = 0;
     int globalasic = 0;
     for (uint32_t i = 0; i < N_FEBS; i++) {
@@ -239,12 +246,29 @@ void init_banks() {
                 namesMTCR.push_back("rate channel " + std::to_string(globalch));
                 globalch++;
             }
+            namesMTTM.push_back("Scinti Temp A" + std::to_string(globalasic) + " M0");
+            namesMTTM.push_back("Scinti Temp A" + std::to_string(globalasic) + " M1");
         }
     }
     quads_settings[nameMTCR] = namesMTCR;
     quads_settings[nameMTCH] = namesMTCH;
     quads_settings[nameMTCF] = namesMTCF;
     quads_settings[nameMTCE] = namesMTCE;
+    quads_settings[nameMTTM] = namesMTTM;
+
+    std::string nameSMCR = std::string("Names SMCR");
+    std::vector<std::string> namesSMCR;
+    for (uint32_t i = 0; i < N_FEBS_SMA; i++) {
+        for (uint32_t trigger = 0; trigger < N_INPUT_SMA; trigger++) {
+            namesSMCR.push_back("MUX rate F" + std::to_string(i) + " T" + std::to_string(trigger));
+            namesSMCR.push_back("MUX skip F" + std::to_string(i) + " T" + std::to_string(trigger));
+            for (uint32_t chain = 0; chain < N_CHAINS_SMA; chain++) {
+                namesSMCR.push_back("rate F" + std::to_string(i) + " T" + std::to_string(trigger) + " C"  + std::to_string(chain));
+                namesSMCR.push_back("skip F" + std::to_string(i) + " T" + std::to_string(trigger) + " C"  + std::to_string(chain));
+            }
+        }
+    }
+    quads_settings[nameSMCR] = namesSMCR;
 }
 
 void setup_history() {
@@ -254,8 +278,7 @@ void setup_history() {
     std::vector<std::string> swb_hit_rate;
     std::vector<std::string> swb_sop_rate;
     std::vector<std::string> swb_sub_rate;
-    std::vector<std::string> swb_eop_rate;
-    for ( auto i= 0; i < N_FEBS; i++ ) {
+    for ( int i= 0; i < N_FEBS; i++ ) {
         feb_hit_rate.push_back("Quads/RCNT:FEB HIT " + std::to_string(i) + " RATE");
         swb_hit_rate.push_back("Quads/RCNT:HIT " + std::to_string(i) + " RATE");
         swb_sop_rate.push_back("Quads/RCNT:SOP " + std::to_string(i) + " RATE");
@@ -338,6 +361,24 @@ void setup_history() {
     temp.push_back("Quads/MTTM:MTTM[3]");
     hs_define_panel("MuTRiG", "Temperatures", temp);
 
+    // sma
+    for (uint32_t feb = 0; feb < N_FEBS_SMA; feb++) {
+        std::vector<std::string> ch_rate;
+        std::vector<std::string> ch_skip;
+        for (uint32_t trigger = 0; trigger < N_INPUT_SMA; trigger++) {
+            for (uint32_t chain = 0; chain < N_CHAINS_SMA; chain++) {
+                ch_rate.push_back("Quads/SMCR:rate F" + std::to_string(feb) + " T" + std::to_string(trigger) + " C" + std::to_string(chain));
+                ch_skip.push_back("Quads/SMCR:skip F" + std::to_string(feb) + " T" + std::to_string(trigger) + " C" + std::to_string(chain));
+            }
+            std::string panelname("F " + std::to_string(feb) + " Ch " + std::to_string(trigger) + " rate");
+            hs_define_panel("Trigger", panelname.c_str(), ch_rate);
+            panelname = "F " + std::to_string(feb) + " Ch " + std::to_string(trigger) + " skip";
+            hs_define_panel("Trigger", panelname.c_str(), ch_skip);
+            ch_rate.clear();
+            ch_skip.clear();
+        }
+    }
+
 }
 
 int begin_of_run() {
@@ -364,8 +405,9 @@ int begin_of_run() {
     uint16_t timeout_cnt = 300;
     uint32_t link_active_from_odb = 0;
     for (int idx = 0; idx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); ++idx)
-        if (m_settings["DAQ"]["Links"]["FEBsActive"][idx])
-            link_active_from_odb = link_active_from_odb | (0x1 << idx);
+        if (m_settings["DAQ"]["Links"]["FEBsActive"][idx]) {
+            link_active_from_odb += (0x1 << idx);
+        }
     printf("Waiting for run prepare acknowledge from all FEBs\n");
     // TODO: test this part of checking the run number
     do {
@@ -378,6 +420,14 @@ int begin_of_run() {
 
     if (timeout_cnt == 0) {
         cm_msg1(MINFO, "quads", "quad_fe", "Run %d start denied - check if FEBs alive", run_number);
+
+        for (int idx = 0; idx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); ++idx) {
+            if (m_settings["DAQ"]["Links"]["FEBsActive"][idx]) {
+                mup->write_register_wait(RUN_NR_ADDR_REGISTER_W, idx, 1000);
+                uint32_t val = mup->read_register_ro(RUN_NR_REGISTER_R);
+                printf("PREP_ACK=%u STOP_ACK=%u RNo=0x%8.8x\n", (val>>25) & 1, (val>>24) & 1,(val>>0) & 0xffffff);
+            }
+        }
         return CM_TRANSITION_CANCELED;
     }
     write_command_by_name("Sync");
@@ -411,10 +461,10 @@ void sc_settings_changed(midas::odb o) {
         "Configure injection",
         "Trigger injection loop",
         "Full chip Injection",
-        "Load Firmware",
         "init_tmb",
         "TestPulsesTDC",
         "override_power_moduleid",
+        "module_power_mask",
         "module_power",
         "MutrigConfig",
         "reset_datapath",
@@ -424,39 +474,24 @@ void sc_settings_changed(midas::odb o) {
         "DataGenEnable",
         "DataGenDisable",
         "debug_readout_feb",
-        "energy_scale",
-        "energy_offset",
-        "temperature_IDs_read",
-        "dummy_data",
-        "dummy_data_n",
-        "dummy_data_fast",
-        "lapse_boundary",
-        "lapse_delay",
-        "lapse_replace_latency",
-        "resetskew"
-
+        "Load Firmware"
     };
 
     std::vector<std::string> names_no_reset{
+        "module_power_mask",
+        "module_power",
         "TestPulsesTDC",
         "debug_readout_feb",
-        "dummy_data",
-        "dummy_data_n",
-        "dummy_data_fast",
-        "lapse_boundary",
-        "lapse_delay",
-        "lapse_replace_latency",
-        "resetskew",
-        "energy_scale",
-        "energy_offset"
     };
 
-
+    if( (name == "module_power_mask" || name == "module_power") ){
+        UpdatePower(*feb_sc, m_settings);
+    }
 
     bool found = (std::find(names.begin(), names.end(), name) != names.end());
     bool no_reset = (std::find(names_no_reset.begin(), names_no_reset.end(), name) != names_no_reset.end());
 
-    if (found && (no_reset || o)){
+    if (found && (o || no_reset)){
 
         cm_msg1(MINFO, "quads", "sc_settings_changed", "Setting changed (%s)", name.c_str());
 
@@ -476,7 +511,7 @@ void sc_settings_changed(midas::odb o) {
 
         if (name == "debug_readout_feb" && o) {
             cm_msg1(MINFO, "quads", "sc_settings_changed", "Set FEB into debug readout");
-            for (auto febIDx = 0; febIDx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); febIDx++) {
+            for (uint32_t febIDx = 0; febIDx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); febIDx++) {
                 bool FEBActive = m_settings["DAQ"]["Links"]["FEBsActive"][febIDx];
                 bool FEBsIsQuads = m_settings["DAQ"]["Links"]["FEBsQuads"][febIDx];
                 if (FEBActive && FEBsIsQuads)
@@ -486,7 +521,7 @@ void sc_settings_changed(midas::odb o) {
 
         if (name == "debug_readout_feb" && !o) {
             cm_msg1(MINFO, "quads", "sc_settings_changed", "Set FEB into normal readout");
-            for (auto febIDx = 0; febIDx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); febIDx++) {
+            for (uint32_t febIDx = 0; febIDx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); febIDx++) {
                 bool FEBActive = m_settings["DAQ"]["Links"]["FEBsActive"][febIDx];
                 bool FEBsIsQuads = m_settings["DAQ"]["Links"]["FEBsQuads"][febIDx];
                 if (FEBActive && FEBsIsQuads)
@@ -510,7 +545,7 @@ void sc_settings_changed(midas::odb o) {
             usleep(500000);  // we sleep here to wait until the command is processed
             write_command_by_name("Start Run");
         }
-    // MUPIX Commands //
+        // MUPIX Commands //
 	// ************** //
         if (name == "MupixTDACConfig" && o) {
             ConfigureTDACs(*feb_sc, m_settings);
@@ -557,41 +592,21 @@ void sc_settings_changed(midas::odb o) {
                 cm_msg1(MINFO, "quads", "on_settings_changed", "injection configuration failed!");
         }
 
-            if (name == "Load Firmware" && o) {
-                const int status = LoadFirmwareAll(*feb_sc, m_settings, m_variables, false);
-                if (status != FE_SUCCESS)
-                cm_msg1(MERROR, "Quads", "sc_settings_changed", "Firmware loading failed");
-            }
-
-    // MUTRIG Commands //
+        // MUTRIG Commands //
 	// *************** //
         if(name == "init_tmb" && o){
             TBinit(*feb_sc, m_settings, m_variables);
         }
-
         if(name == "TestPulsesTDC"){
             ChangeTDCTest(*feb_sc, m_settings);
         }
-
-        if( name == "module_power"  && o){
-            UpdatePower(*feb_sc, m_settings);
-        }
-
-        if (name == "temperature_IDs_read" && o)
-            MuTRiG_temperature_IDs_read(*feb_sc, m_settings, m_variables);
-        if (name == "dummy_data" || name == "dummy_data_n" || name == "dummy_data_fast")
-            MuTRiG_dummy_data(*feb_sc, m_settings);
-        if (name == "lapse_boundary" || name == "lapse_delay" || name == "lapse_replace_latency")
-            MuTRiG_lapse_update(*feb_sc, m_settings);
-        if (name == "resetskew")
-            MuTRiG_resetskew(*feb_sc, m_settings);
 
         if( name == "override_power_moduleid" && o){
             UpdatePowerOverride(*feb_sc, m_settings);
         }
 
         if ( name == "MutrigConfig" && o) {
-            ConfigureMuTRiGASICs(*feb_sc, m_settings, bitpattern_mutrig);
+            ConfigureMuTRiGASICs(*feb_sc, m_settings);
         }
         if ( name == "reset_datapath" && o) {
             MuTRiG_reset_datapath(*feb_sc, m_settings);
@@ -605,12 +620,10 @@ void sc_settings_changed(midas::odb o) {
         if ( name == "reset_counters" && o) {
             MuTRiG_reset_counters(*feb_sc, m_settings);
         }
-        if (( name == "energy_scale") || ( name == "energy_offset")) {
-            MuTRiG_energy_update(*feb_sc, m_settings);
-        }
-        
 
-    // DAQ Commands //
+
+
+        // DAQ Commands //
 	// ************ //
         if (name == "DataGenEnable" && o) {
             midas::odb commands = m_settings["DAQ"]["Commands"];
@@ -643,6 +656,10 @@ void sc_settings_changed(midas::odb o) {
             cm_msg1(MINFO, "quads", "on_settings_changed()" , "disable data generator on the FPGA");
 
         }
+        if (name == "Load Firmware" && o) {
+            cm_msg1(MINFO, "quads", "on_settings_changed()" , "Load Firmware");
+            LoadFirmwareAll(*feb_sc,m_settings,m_variables,false);
+        }
 
         if(!no_reset)
             o = false;
@@ -668,6 +685,13 @@ int frontend_init() {
     if (status != SUCCESS)
         return FE_ERR_DRIVER;
 
+    // check if PCIE is working
+    uint32_t val = mup->read_register_ro(VERSION_REGISTER_R);
+    if(val == 0xFFFFFFFF){
+        cm_msg(MERROR, "frontend_init()", "PCIe Error, swb pcie reg reading not working");
+        return FE_ERR_DRIVER;
+    }
+
     // Set our transition sequence. The default is 500.
     cm_set_transition_sequence(TR_START, 400);
 
@@ -689,8 +713,14 @@ int frontend_init() {
     usleep(500000);  // we sleep here to wait until the command is processed
     mup->write_register(RESET_LINK_CTL_REGISTER_W, 0x0);
 
-    // init FEBs
+    // usleep(500000);
+    // feb_sc->FEBsc_resetMain();
+    // feb_sc->FEBsc_resetSecondary();
+
+    printf("Reset FEBs by sending Abort Run and Stop Reset\n");
     InitFEBs(*feb_sc, m_settings);
+    printf("Reset FEBs by sending Abort Run and Stop Reset\n");
+
 
     // init banks
     init_banks();
@@ -707,10 +737,7 @@ int frontend_init() {
     midas::odb custom("/Custom", true);
     struct passwd *pw = getpwuid(getuid());
     const char *homedir = pw->pw_dir;
-    if(getenv("MIDAS_EXPTAB"))
-        custom["Path"] = std::string (dirname(getenv("MIDAS_EXPTAB"))).append("/../custom");
-    else
-    	custom["Path"] = std::string (homedir).append("/musip/custom");
+    // custom["Path"] = std::string (homedir).append("/musip/custom");
     custom["Quads"] = "Quads/quad_basics.html";
     custom["MuTRiG"] = "Mutrig/TimingScint.html";
     custom["LVDS"] = "lvds.html";
@@ -718,13 +745,11 @@ int frontend_init() {
     return SUCCESS;
 }
 
-int read_sc_event(char* pevent, [[maybe_unused]] int off) {
+int read_sc_event(char* pevent, int off) {
+
     // read error for mux
     m_settings["Readout"]["MUX_ERROR"] = mup->read_register_ro(MUSIP_MUX_ERROR_REGISTER_R);
 
-// *************************************
-// ************* DAQ BANKS  ************
-// *************************************
     // fill SSFE bank
     ssfe_banks.clear();
     for (uint32_t febIDx = 0; febIDx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); febIDx++) {
@@ -806,10 +831,6 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
         readout_banks.push_back(sub_rate);
         readout_banks.push_back(hit_cnt);
         readout_banks.push_back(hit_rate);
-        if(FEBActive){
-            readout_banks.push_back(0);
-            continue;
-        }
         if (FEBsIsMutrig) {
             readout_banks.push_back(feb_rates_mutrig[i]);
         } else {
@@ -834,9 +855,34 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
     readout_banks.push_back(dma_full);
     readout_banks.push_back(m_settings["Readout"]["HitRate"]);
 
-// *************************************
-// ************ MUPIX BANKS  ***********
-// *************************************
+    // TODO: this is a hack from the pioneer beamtime
+    vector<uint32_t> sorterdata(12*7+3);
+    feb_sc->FEB_read(0, SORTER_COUNTER_REGISTER_R, sorterdata);
+
+    // NINTIME counter
+    uint32_t nintime = 0;
+    for(uint32_t i = 0; i < 12; i++) {
+        nintime += sorterdata[i+SORTER_INDEX_NINTIME];
+    }
+    // NOUTOFTIME counter
+    uint32_t nouttime = 0;
+    for(uint32_t i = 0; i < 12; i++) {
+        nouttime += sorterdata[i+SORTER_INDEX_NOUTOFTIME];
+    }
+    // NOVERFLOW counter
+    uint32_t noverflow = 0;
+    for(uint32_t i = 0; i < 12; i++) {
+        noverflow += sorterdata[i+SORTER_INDEX_NOVERFLOW];
+    }
+    uint32_t nout = sorterdata[SORTER_INDEX_NOUT];
+    readout_banks.push_back(nintime);
+    readout_banks.push_back(nouttime);
+    readout_banks.push_back(noverflow);
+    readout_banks.push_back(nout);
+
+    // *************************************
+    // ************ MUPIX BANKS  ***********
+    // *************************************
 
     // fill matrix bank
     matrix_banks.clear();
@@ -916,9 +962,9 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
     }
 
 
-// *************************************
-// ************ MUTRIG BANKS ***********
-// *************************************
+    // *************************************
+    // ************ MUTRIG BANKS ***********
+    // *************************************
 
     // fill counter banks
     counters_XXCH.clear();
@@ -1002,16 +1048,17 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
             feb_sc->FEB_read(febIDx, FEBSlowcontrolInterface::OFFSETS::FEBsc_RPC_DATAOFFSET, rval);
 
             // store and scale temperatures
-            for (size_t idx=0; idx < N_TMB_MATRIX_TEMPERATURES; idx++) {
+            for (size_t idx=0; idx < N_TMB_MATRIX_TEMPERATURES-1; idx++) {
+                printf("XXTM idx = %lu : %x\n",idx,rval[idx+1]);
                 float fval = TMB_TEMPERATURE_FACTOR * to_signed_16b(rval[idx+1]);
-                if( ((rval[0]>>(idx)) & 0x01) == 0)
-                    fval = 0;
-                //printf("XXTM idx = %lu gid=%lu : %x --> %f\n",idx,gID,rval[idx+1],fval);
+                if( (((rval[0]>>(idx)) & 0x01) == 0) || ((rval[idx+1]&0xffff)==0x8fff))
+                    fval = NAN;
+                //printf("XXTM idx = %lu : %x --> %f\n",idx,rval[idx+1],fval);
                 values_XXTM.push_back(fval);
             }
         } else {
             for (size_t idx=0; idx < N_TMB_MATRIX_TEMPERATURES; idx++)
-                values_XXTM.push_back(0xFFFFFFFF);
+                values_XXTM.push_back(NAN);
         }
     }
 
@@ -1025,7 +1072,7 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
         int rpc_ret = -17;
         if (FEBsIsMutrig)
            febSSIDx++;
-	else
+        else
            continue;
 
         rpc_ret = feb_sc->FEBsc_NiosRPC(febIDx, CMD_TILE_TMB_STATUS, {});
@@ -1035,14 +1082,10 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
             values_XXSM.push_back(rval_SM[1]);
             values_XXSM.push_back((int)roundf(TMB_TEMPERATURE_FACTOR * to_signed_16b(rval_SM[2]) * 100));
             values_XXSM.push_back((int)roundf(TMB_TEMPERATURE_FACTOR * to_signed_16b(rval_SM[3]) * 100));
-            values_XXSM.push_back((int)roundf(TMB_TEMPERATURE_FACTOR * to_signed_16b(rval_SM[4]) * 100));
-            values_XXSM.push_back((int)roundf(TMB_TEMPERATURE_FACTOR * to_signed_16b(rval_SM[5]) * 100));
         } else {
             for (size_t idx=0; idx < N_TMB_MATRIX_TEMPERATURES; idx++) {
                 values_XXSM.push_back(0);
                 values_XXSM.push_back(0);
-                values_XXSM.push_back(0xFFFFFFFF);
-                values_XXSM.push_back(0xFFFFFFFF);
                 values_XXSM.push_back(0xFFFFFFFF);
                 values_XXSM.push_back(0xFFFFFFFF);
             }
@@ -1050,6 +1093,48 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
     }
 
     MuTRiGResetLVDSAddr(*feb_sc, m_settings);
+
+    // SMA banks
+    // VHDL
+    // counters(N_INPUT_SMA*N_CHAINS_SMA-1 downto 0) <= hit_rate;
+    // counters(2*N_INPUT_SMA*N_CHAINS_SMA-1 downto N_INPUT_SMA*N_CHAINS_SMA) <= skip_cnt;
+    // counters(2*N_INPUT_SMA*N_CHAINS_SMA+g_N-1 downto 2*N_INPUT_SMA*N_CHAINS_SMA) <= mux_rate;
+    // counters(2*N_INPUT_SMA*N_CHAINS_SMA+2*g_N-1 downto 2*N_INPUT_SMA*N_CHAINS_SMA+4) <= mux_skip;
+    sma_counter_banks.clear();
+    uint32_t sma_febs = 0;
+    offset = 0;
+    for (uint32_t febIDx = 0; febIDx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); febIDx++) {
+        bool FEBActive = m_settings["DAQ"]["Links"]["FEBsActive"][febIDx];
+        bool FEBsIsSMA = m_settings["DAQ"]["Links"]["FEBsSMA"][febIDx];
+        if (FEBsIsSMA && FEBActive && (sma_febs < N_FEBS_SMA)) {
+            // reset counter addr
+            feb_sc->FEB_write(febIDx, SMA_CTRL_REGISTER_W, 1);
+            feb_sc->FEB_write(febIDx, SMA_CTRL_REGISTER_W, 0);
+            // readout counters
+            std::vector<uint32_t> counters(offset + (2*N_INPUT_SMA*N_CHAINS_SMA+2*N_INPUT_SMA));
+
+            feb_sc->FEB_read(febIDx, SMA_COUNTER_REGISTER_R, counters, true);
+            for (uint32_t trigger = 0; trigger < N_INPUT_SMA; trigger++) {
+                sma_counter_banks.push_back(counters[2*N_INPUT_SMA*N_CHAINS_SMA+trigger]); // mux rate
+                sma_counter_banks.push_back(counters[2*N_INPUT_SMA*N_CHAINS_SMA+trigger+4]); // mux skip
+                for (uint32_t chain = 0; chain < N_CHAINS_SMA; chain++) {
+                    sma_counter_banks.push_back(counters[trigger*N_CHAINS_SMA+chain]); // hit rate
+                    sma_counter_banks.push_back(counters[trigger*N_CHAINS_SMA+chain+N_INPUT_SMA*N_CHAINS_SMA]); // hit skip
+                }
+            }
+            sma_febs++;
+        } 
+    }
+    if (sma_febs < N_FEBS_SMA) {
+        for (uint32_t trigger = 0; trigger < N_INPUT_SMA; trigger++) {
+            sma_counter_banks.push_back(0);
+            sma_counter_banks.push_back(0);
+            for (uint32_t chain = 0; chain < N_CHAINS_SMA; chain++) {
+                sma_counter_banks.push_back(0);
+                sma_counter_banks.push_back(0);
+            }
+        }
+    }
 
     // create bank, pdata
     bk_init32a(pevent);
@@ -1108,13 +1193,18 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
 
     // create a bank with temperatures of the TMB
     float* pfloat = NULL;
-    bk_create(pevent, "MTTM", TID_DWORD, (void**)&pfloat);
+    bk_create(pevent, "MTTM", TID_FLOAT, (void**)&pfloat);
     for (auto data : values_XXTM) *pfloat++ = data;
     bk_close(pevent, pfloat);
 
     // create a bank with the TMB status
     bk_create(pevent, "MTSM", TID_DWORD, (void**)&pdata);
     for (auto data : values_XXSM) *pdata++ = data;
+    bk_close(pevent, pdata);
+
+    // create a bank with the SMA counter
+    bk_create(pevent, "SMCR", TID_DWORD, (void**)&pdata);
+    for (auto data : sma_counter_banks) *pdata++ = data;
     bk_close(pevent, pdata);
 
     return bk_size(pevent);
