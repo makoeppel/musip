@@ -90,8 +90,8 @@ INT frontend_init()
 
    auto mupixHv = new mdev_hv4("HV Quads");
    mupixHv->set_submaster("mscb382.psi.ch");
-   mupixHv->add_card(  35,  {"none0", "quad 1", "quad 2", "quad 3"}, 50);
-   mupixHv->add_card(  35,  {"quad 0", "none1", "none2",  "none3"},  75);
+   mupixHv->add_card(  1,  {"none0", "quad 1", "quad 2", "quad 3"}, 35);
+   mupixHv->add_card(  2,  {"quad 0", "none1", "none2",  "none3"},  35);
 
    mdev_table.push_back(mupixHv);
 
