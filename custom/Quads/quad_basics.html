@@ -87,7 +87,7 @@
         </table>
 
 
-        <!-- <table class="mtable" id="LVsupply1">
+        <table class="mtable" id="LVsupply1">
             <tr><th colspan="12" class="mtableheader">LV SUPPLY 1</th></tr>
             <tr>
                 <th colspan="2" >Channel</th>
@@ -157,7 +157,7 @@
             </tr>
 
         </table>
-         -->
+
         <!-- <table class="mtable" id="LVsupply2">
             <tr><th colspan="8" class="mtableheader">LV SUPPLY 2</th></tr>
             <tr>
@@ -212,10 +212,10 @@
 
         </table> -->
 
-        <table class="mtable" id="HVSUPPLY">
-            <tr><th colspan="7" class="mtableheader">HV SUPPLY</th></tr>
+        <!-- <table class="mtable" id="HVSUPPLY">
+            <tr><th colspan="8" class="mtableheader">HV SUPPLY</th></tr>
             <tr>
-                <th>Channel</th>
+                <th colspan="2" >Channel</th>
                 <th>State</th>
                 <th>Demand Voltage</th>
                 <th>Voltage</th>
@@ -223,7 +223,6 @@
                 <th>Current (uA)</th>
                 <th>Description</th>
             </tr>
-	    <!--
             <tr>
                 <th>0</th>
                 <td style="text-align: center"><div class="modbbox" style="width: 20px; height: 20px;" data-odb-path="/Equipment/HVSUPPLY0/Variables/State[0]" data-color="lightgreen" data-background-color="red"></div></td>
@@ -253,28 +252,28 @@
                 <td><div class="modbvalue" data-format="e3" data-odb-path="/Equipment/HVSUPPLY1/Variables/Current Limit[1]" data-odb-editable="1" data-formula="x"></div></td>
                 <td><div id="keithley_curr" data-format="e3" class="modbvalue" data-odb-path="/Equipment/HVSUPPLY1/Variables/Current[1]" data-formula="1000000*x"></div></td>
                 <td id="HVSUPPLY1_1" style="text-align: center">not connected</td>
-	    </tr>-->
+            </tr>
             <tr>
                 <th rowspan="2">HV Box</th>
-                <td style="text-align: center"><div class="modbbox" style="width: 20px; height: 20px;" data-odb-path="/Equipment/LVSUPPLY0/Variables/State[2]" data-color="lightgreen" data-background-color="red"></div></td>
+                <td rowspan="2" style="text-align: center"><div class="modbbox" style="width: 20px; height: 20px;" data-odb-path="/Equipment/LVSUPPLY0/Variables/State[2]" data-color="lightgreen" data-background-color="red"></div></td>
+                <td rowspan="2" style="text-align: center"><input type="checkbox" name="CheckboxPixels" class="modbcheckbox" data-odb-path="/Equipment/LVSUPPLY0/Variables/Set State[2]"></input></td>
                 <td><div class="modbvalue" data-odb-path="/Equipment/Quad HV/Variables/Demand[0]" data-formula="-x" data-odb-editable="1"></div></td>
                 <td><div class="modbvalue" data-format="e3" data-odb-path="/Equipment/Quad HV/Variables/Measured[0]" data-formula="-x"></div></td>
                 <td rowspan="2">none</td>
                 <td><div id="keithley_curr" data-format="e3" class="modbvalue" data-odb-path="/Equipment/Quad HV/Variables/Current[0]" data-formula="x"></div></td>
-                <td id="HVSUPPLY1_1" style="text-align: center">Quad 0</td>
+                <td id="HVSUPPLY1_1" style="text-align: center">Quad 0 (70µm)</td>
             </tr>
             <tr>
-		<td style="text-align: center"><div class="modbbox" style="width: 20px; height: 20px;" data-odb-path="/Equipment/LVSUPPLY0/Variables/State[2]" data-color="lightgreen" data-background-color="red"></div></td>
                 <td><div class="modbvalue" data-odb-path="/Equipment/Quad HV/Variables/Demand[3]" data-formula="-x" data-odb-editable="1"></div></td>
                 <td><div class="modbvalue" data-format="e3" data-odb-path="/Equipment/Quad HV/Variables/Measured[3]" data-formula="-x"></div></td>
                 <td><div id="keithley_curr" data-format="e3" class="modbvalue" data-odb-path="/Equipment/Quad HV/Variables/Current[3]" data-formula="x"></div></td>
-                <td id="HVSUPPLY1_1" style="text-align: center">Quad 1</td>
+                <td id="HVSUPPLY1_1" style="text-align: center">Quad 2 (100µm)</td>
             </tr>
 
             <tr>
-        </table>
+        </table> -->
 
-        <!-- <table class="mtable" id="HV Box">
+        <table class="mtable" id="HV Box">
             <tr><th colspan="10" class="mtableheader">HV Box</th></tr>
             <tr>
                 <th colspan="2">Node</th>
@@ -291,14 +290,15 @@
                 <td  style="text-align: center"><div class="modbbox" style="width: 20px; height: 20px;" data-odb-path="/Equipment/LVSUPPLY1/Variables/State[3]" data-color="lightgreen" data-background-color="red"></div></td>
                 <td  style="text-align: center"><input type="checkbox" name="CheckboxPixels" class="modbcheckbox" data-odb-path="/Equipment/LVSUPPLY1/Variables/Set State[3]"></input></td>
                 <th>2</th>
-                <td style="text-align: center"><div class="modbbox" style="width: 20px; height: 20px;" data-odb-path="/Equipment/Quad HV/Variables/Demand[6]" data-color="lightgreen" data-background-color="red"></div></td>
-                <td><div class="modbvalue" data-odb-path="/Equipment/Quad HV/Variables/Demand[6]" data-formula="-x" data-odb-editable="1"></div></td>
-                <td><div class="modbvalue" data-format="f2" data-odb-path="/Equipment/Quad HV/Variables/Measured[6]" data-formula="-x"></div></td>
+                <td style="text-align: center"><div class="modbbox" style="width: 20px; height: 20px;" data-odb-path="/Equipment/HV Quads/Variables/Demand[2]" data-color="lightgreen" data-background-color="red"></div></td>
+                <td><div class="modbvalue" data-odb-path="/Equipment/HV Quads/Variables/Demand[2]" data-formula="-x" data-odb-editable="1"></div></td>
+		<!--<td><div class="modbvalue" data-format="f2" data-odb-path="/Equipment/HV Quads/Variables/Measured[6]" data-formula="-x"></div></td>-->
+                <td><div class="modbvalue" data-format="f2" data-odb-path="/Equipment/HV Quads/Variables/Voltage[2]" data-formula="-x"></div></td>
                 <td>none</td>
-                <td><div id="hv_curr" data-format="f3" class="modbvalue" data-odb-path="/Equipment/Quad HV/Variables/Current[6]" data-formula="-x"></div></td>
-                <td id="HVSUPPLY0_1" style="text-align: center">MSCB382 - Layer 5</td>
+                <td><div id="hv_curr" data-format="f3" class="modbvalue" data-odb-path="/Equipment/HV Quads/Variables/Current[2]" data-formula="-x"></div></td>
+                <td id="HVSUPPLY0_2" style="text-align: center">MSCB382 - Layers 1,2,3,5</td>
             </tr>
-            <tr>
+            <!--<tr>
                 <th>2 </th>
                 <td  style="text-align: center"><div class="modbbox" style="width: 20px; height: 20px;" data-odb-path="/Equipment/LVSUPPLY1/Variables/State[3]" data-color="lightgreen" data-background-color="red"></div></td>
                 <td  style="text-align: center"><input type="checkbox" name="CheckboxPixels" class="modbcheckbox" data-odb-path="/Equipment/LVSUPPLY1/Variables/Set State[3]"></input></td>
@@ -309,7 +309,7 @@
                 <td>none</td>
                 <td><div id="hv_curr" data-format="f3" class="modbvalue" data-odb-path="/Equipment/Quad HV/Variables/Current[7]" data-formula="-x"></div></td>
 		<td id="HVSUPPLY0_1" style="text-align: center">MSCB382 - Layer 1</td>
-            </tr>
+	    </tr>-->
             <tr>
                 <th>Keithley A</th>
                 <td style="text-align: center"><div class="modbbox" style="width: 20px; height: 20px;" data-odb-path="/Equipment/K2450/Variables/Output[0]" data-color="lightgreen" data-background-color="red"></div></td>
@@ -320,7 +320,7 @@
                 <td><div class="modbvalue" data-format="f2" data-odb-path="/Equipment/K2450/Variables/Input[1]" data-formula="x"></div></td>
                 <td><div class="modbvalue" data-format="e2" data-odb-path="/Equipment/K2450/Variables/Output[6]" data-formula="x" data-odb-editable="1"></div></td>
                 <td><div id="keithley_curr" data-format="f3" class="modbvalue" data-odb-path="/Equipment/K2450/Variables/Input[4]" data-formula="x*1000000"></div></td>
-                <td id="HVSUPPLY1_0" style="text-align: center">Layer 4</td>
+                <td id="HVSUPPLY1_0" style="text-align: center">Layer 0</td>
             </tr>
             <tr>
                 <th>Keithley B</th>
@@ -332,7 +332,7 @@
                 <td><div class="modbvalue" data-format="f2" data-odb-path="/Equipment/K2450B/Variables/Input[1]" data-formula="x"></div></td>
                 <td><div class="modbvalue" data-format="e2" data-odb-path="/Equipment/K2450B/Variables/Output[6]" data-formula="x" data-odb-editable="1"></div></td>
                 <td><div id="keithleyb_curr" data-format="f3" class="modbvalue" data-odb-path="/Equipment/K2450B/Variables/Input[4]" data-formula="x*1000000"></div></td>
-                <td id="HVSUPPLY2_0" style="text-align: center">Layer 5</td>
+                <td id="HVSUPPLY2_0" style="text-align: center">Layer 4</td>
             </tr>
         </table>
 
