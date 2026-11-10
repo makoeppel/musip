@@ -1,6 +1,6 @@
 const nFEBs = 1;
 const boardsPerFeb = 4;
-const INVALID_BOARD_ID = 0xffffffff;
+const INVALID_BOARD_ID = 0x0000ffff;
 let boardIDs = [];
 let initializedBoards = [];
 
@@ -18,8 +18,7 @@ function renderBoardIDs() {
     for (let i = 0; i < cells.length; i++) {
         const boardIndex = Number(cells[i].dataset.boardIndex);
         const boardID = boardIDs[boardIndex];
-        const isValid = initializedBoards[boardIndex] && boardID !== undefined && boardID !== null &&
-            Number(boardID) !== INVALID_BOARD_ID;
+        const isValid = boardID !== undefined && boardID !== null && Number(boardID) !== INVALID_BOARD_ID;
         cells[i].textContent = isValid ? "0x" + Number(boardID).toString(16).toUpperCase() : "Invalid";
     }
 }
