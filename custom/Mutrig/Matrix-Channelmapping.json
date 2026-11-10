@@ -111,7 +111,7 @@
   ],
   "HV": [
     {
-      "device": "HV Supplies",
+      "device": "HV Scintillators",
       "setStateName": "Settings/Output On",
       "indices": [0]
     }
