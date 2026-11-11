@@ -21,21 +21,11 @@ derived from the equipment name
 #include <future>
 #include "midas.h"
 #include "mfe.h"
-#include "mscb.h"
 #include "history.h"
 #include "odbxx.h"
 #include "class/multi.h"
 #include "class/generic.h"
-#include "device/mscbdev.h"
-#include "device/mscbhvr.h"
-#include "GenesysDriver.h"
 #include "HMP4040Driver.h"
-#include "NGP824Driver.h"
-#include "Keithley2611BDriver.h"
-#include "Keithley2612ADriver.h"
-#include "Keithley2450Driver.h"
-#include "Keithley2400Driver.h"
-#include "Keithley6487Driver.h"
 #include "mstrlcpy.h"
 using midas::odb;
 
@@ -75,24 +65,11 @@ INT end_of_run(INT run_number, char* error);
 INT pause_run(INT run_number, char* error);
 INT resume_run(INT run_number, char* error);
 INT frontend_loop();
-/*
-INT read_genesys_power(char *pevent, INT off);*/
-INT read_hameg_power(char* pevent, INT off, std::string eq_name, std::string lvh_num);
 
-INT read_keithley_power0(char* pevent, INT off);
-INT read_keithley_power1(char* pevent, INT off);
+INT read_hameg_power(char* pevent, INT off, std::string eq_name, std::string lvh_num);
 
 INT read_hameg_power0(char* pevent, INT off);
 INT read_hameg_power1(char* pevent, INT off);
-INT read_hameg_power2(char* pevent, INT off);
-/*
-INT read_hameg_power3(char *pevent, INT off);
-INT read_hameg_power4(char *pevent, INT off);
-INT read_hameg_power5(char *pevent, INT off);
-INT read_hameg_power6(char *pevent, INT off);
-INT read_hameg_power7(char *pevent, INT off);
-INT read_hameg_power8(char *pevent, INT off);
-*/
 
 INT read_power(float* pdata, const std::string& eqn);
 
@@ -100,61 +77,7 @@ void setup_history();
 
 /*-- Equipment list ------------------------------------------------*/
 
-/* device driver list */
-DEVICE_DRIVER mscb_driver[] = {{"Output", mscbdev, 0, nullptr, DF_OUTPUT | DF_MULTITHREAD},
-                               {"Input", mscbdev, 0, nullptr, DF_INPUT | DF_MULTITHREAD},
-                               {""}};
-
 EQUIPMENT equipment[] = {
-
-    // {"HVSUPPLY0",                       /* equipment name */
-    //     {121, 0,                       /* event ID, trigger mask */
-    //     "SYSTEM",                  /* event buffer */
-    //     EQ_PERIODIC,                   /* equipment type */
-    //     0,                         /* event source */
-    //     "MIDAS",                   /* format */
-    //     TRUE,                      /* enabled */
-    //     RO_STOPPED | RO_RUNNING | RO_PAUSE,        /* all, but not write to odb */
-    //     1000,                     /* read every 0.2 sec */
-    //     0,                         /* stop run after this event limit */
-    //     0,                         /* number of sub events */
-    //     1,                         /* log history every event */
-    //     "", "", ""} ,                  /* device driver list */
-    //     read_keithley_power0,
-    // },
-
-    // {"HVSUPPLY1",                       /* equipment name */
-    //     {122, 0,                       /* event ID, trigger mask */
-    //     "SYSTEM",                  /* event buffer */
-    //     EQ_PERIODIC,                   /* equipment type */
-    //     0,                         /* event source */
-    //     "MIDAS",                   /* format */
-    //     TRUE,                      /* enabled */
-    //     RO_STOPPED | RO_RUNNING | RO_PAUSE,        /* all, but not write to odb */
-    //     1000,                     /* read every 0.2 sec */
-    //     0,                         /* stop run after this event limit */
-    //     0,                         /* number of sub events */
-    //     1,                         /* log history every event */
-    //     "", "", ""} ,                  /* device driver list */
-    //     read_keithley_power0,
-    // },
-
-    // {"HVSUPPLY1",                       /* equipment name */
-    //     {122, 0,                       /* event ID, trigger mask */
-    //     "SYSTEM",                  /* event buffer */
-    //     EQ_PERIODIC,                   /* equipment type */
-    //     0,                         /* event source */
-    //     "MIDAS",                   /* format */
-    //     TRUE,                      /* enabled */
-    //     RO_STOPPED | RO_RUNNING | RO_PAUSE,        /* all, but not write to odb */
-    //     1000,                     /* read every 0.2 sec */
-    //     0,                         /* stop run after this event limit */
-    //     0,                         /* number of sub events */
-    //     1,                         /* log history every event */
-    //     "", "", ""} ,                  /* device driver list */
-    //     read_keithley_power1,
-    // },
-
     {
         "LVSUPPLY0",                         /* equipment name */
         {120, 0,                             /* event ID, trigger mask */
@@ -189,188 +112,9 @@ EQUIPMENT equipment[] = {
         read_hameg_power1,
     },
 
-    //    {"LVSUPPLY2",                       /* equipment name */
-    //        {122, 0,                       /* event ID, trigger mask */
-    //        "SYSTEM",                  /* event buffer */
-    //        EQ_PERIODIC,                   /* equipment type */
-    //        0,                         /* event source */
-    //        "MIDAS",                   /* format */
-    //        TRUE,                      /* enabled */
-    //        RO_STOPPED | RO_RUNNING | RO_PAUSE,        /* all, but not write to odb */
-    //        10000,                     /* read every 10 sec */
-    //        0,                         /* stop run after this event limit */
-    //        0,                         /* number of sub events */
-    //        1,                         /* log history every event */
-    //        "", "", ""} ,                  /* device driver list */
-    //        read_hameg_power2,
-    //    },
-
-    //    {"HAMEG3",                       /* equipment name */
-    //        {123, 0,                       /* event ID, trigger mask */
-    //        "SYSTEM",                  /* event buffer */
-    //        EQ_PERIODIC,                   /* equipment type */
-    //        0,                         /* event source */
-    //        "MIDAS",                   /* format */
-    //        TRUE,                      /* enabled */
-    //        RO_STOPPED | RO_RUNNING | RO_PAUSE,        /* all, but not write to odb */
-    //        10000,                     /* read every 10 sec */
-    //        0,                         /* stop run after this event limit */
-    //        0,                         /* number of sub events */
-    //        1,                         /* log history every event */
-    //        "", "", ""} ,                  /* device driver list */
-    //        read_hameg_power3,
-    //    },
-
-    //    {"HAMEG4",                       /* equipment name */
-    //        {124, 0,                       /* event ID, trigger mask */
-    //        "SYSTEM",                  /* event buffer */
-    //        EQ_PERIODIC,                   /* equipment type */
-    //        0,                         /* event source */
-    //        "MIDAS",                   /* format */
-    //        TRUE,                      /* enabled */
-    //        RO_STOPPED | RO_RUNNING | RO_PAUSE,        /* all, but not write to odb */
-    //        10000,                     /* read every 10 sec */
-    //        0,                         /* stop run after this event limit */
-    //        0,                         /* number of sub events */
-    //        1,                         /* log history every event */
-    //        "", "", ""} ,                  /* device driver list */
-    //        read_hameg_power4,
-    //    },
-
-    //    {"HAMEG5",                       /* equipment name */
-    //        {125, 0,                       /* event ID, trigger mask */
-    //        "SYSTEM",                  /* event buffer */
-    //        EQ_PERIODIC,                   /* equipment type */
-    //        0,                         /* event source */
-    //        "MIDAS",                   /* format */
-    //        TRUE,                      /* enabled */
-    //        RO_STOPPED | RO_RUNNING | RO_PAUSE,        /* all, but not write to odb */
-    //        10000,                     /* read every 10 sec */
-    //        0,                         /* stop run after this event limit */
-    //        0,                         /* number of sub events */
-    //        1,                         /* log history every event */
-    //        "", "", ""} ,                  /* device driver list */
-    //        read_hameg_power5,
-    //    },
-
-    //{"HAMEG6",                       /* equipment name */
-    //    {126, 0,                       /* event ID, trigger mask */
-    //    "SYSTEM",                  /* event buffer */
-    //    EQ_PERIODIC,                   /* equipment type */
-    //    0,                         /* event source */
-    //    "MIDAS",                   /* format */
-    //    TRUE,                      /* enabled */
-    //    RO_STOPPED | RO_RUNNING | RO_PAUSE,        /* all, but not write to odb */
-    //    10000,                     /* read every 10 sec */
-    //    0,                         /* stop run after this event limit */
-    //    0,                         /* number of sub events */
-    //    1,                         /* log history every event */
-    //    "", "", ""} ,                  /* device driver list */
-    //    read_hameg_power6,
-    //},
-
-    //    {"HAMEG7",                       /* equipment name */
-    //        {127, 0,                       /* event ID, trigger mask */
-    //        "SYSTEM",                  /* event buffer */
-    //        EQ_PERIODIC,                   /* equipment type */
-    //        0,                         /* event source */
-    //        "MIDAS",                   /* format */
-    //        TRUE,                      /* enabled */
-    //        RO_STOPPED | RO_RUNNING | RO_PAUSE,        /* all, but not write to odb */
-    //        10000,                     /* read every 10 sec */
-    //        0,                         /* stop run after this event limit */
-    //        0,                         /* number of sub events */
-    //        1,                         /* log history every event */
-    //        "", "", ""} ,                  /* device driver list */
-    //        read_hameg_power7,
-    //    },
-
     {""}  // why is there actually this empty one here? FW
 
 };
-
-/*-- Function to define MSCB variables in a convenient way ---------*/
-
-void mscb_define(std::string eq, std::string devname, DEVICE_DRIVER* driver, std::string submaster,
-                 int address, unsigned char var_index, std::string name, double threshold,
-                 double factor, double offset) {
-    midas::odb::set_debug(false);
-    midas::odb dev = {{"Device", std::string(255, '\0')},
-                      {"Pwd", std::string(31, '\0')},
-                      {"MSCB Address", 0},
-                      {"MSCB Index", (UINT8)0}};
-    dev.connect("/Equipment/" + eq + "/Settings/Devices/" + devname);
-
-    if (!submaster.empty()) {
-        if (dev["Device"] == std::string(""))
-            dev["Device"] = submaster;
-        else if (dev["Device"] != submaster) {
-            cm_msg(MERROR, "mscb_define", "Device \"%s\" defined with different submasters",
-                   devname.c_str());
-            return;
-        }
-    } else if (dev["Device"] == std::string("")) {
-        cm_msg(MERROR, "mscb_define", "Device \"%s\" defined without submaster name",
-               devname.c_str());
-        return;
-    }
-
-    // find device in device driver
-    int dev_index;
-    for (dev_index = 0; driver[dev_index].name[0]; dev_index++)
-        if (equal_ustring(driver[dev_index].name, devname.c_str()))
-            break;
-
-    if (!driver[dev_index].name[0]) {
-        cm_msg(MERROR, "mscb_define", "Device \"%s\" not present in device driver list",
-               devname.c_str());
-        return;
-    }
-
-    int chn_index = driver[dev_index].channels;
-
-    dev.set_auto_enlarge_array(true);
-    dev["MSCB Address"][chn_index] = address;
-    dev["MSCB Index"][chn_index] = var_index;
-
-    midas::odb settings;
-    settings.connect("/Equipment/" + eq + "/Settings");
-    settings.set_auto_enlarge_array(true);
-    settings.set_preserve_string_size(true);
-
-    if (driver[dev_index].flags & DF_INPUT) {
-        if (chn_index == 0)
-            settings["Update Threshold"] = (float)threshold;
-        else
-            settings["Update Threshold"][chn_index] = (float)threshold;
-    }
-
-    std::string fn(devname + " Factor");
-    std::string on(devname + " Offset");
-    if (chn_index == 0) {
-        settings[fn] = (float)factor;
-        settings[on] = (float)offset;
-    } else {
-        settings[fn][chn_index] = (float)factor;
-        settings[on][chn_index] = (float)offset;
-    }
-
-    if (!name.empty()) {
-        std::string sk = "Names " + devname;
-        if (chn_index == 0) {
-            settings[sk] = std::string(31, ' ');
-            settings[sk] = name;
-        } else
-            settings[sk][chn_index] = &name;
-    }
-
-    // increment number of channels for this driver
-    driver[dev_index].channels++;
-
-    // setup custom page
-    odb custom("/Custom");
-    custom["Pixel Test"] = "transfer/main.html";
-}
 
 /*-- Error dispatcher causing communication alarm -------------------*/
 
@@ -390,51 +134,6 @@ INT frontend_init() {
     /* set error dispatcher for alarm functionality */
     mfe_set_error(scfe_error);
 
-    /* set maximal retry count */
-    mscb_set_max_retry(100);
-
-    /*---- set correct ODB device addresses ----*/
-
-    /*mscb_define("PowerDistribution", "Output",  mscb_driver, "mscb401.psi.ch", 65535, 26, "Enable
-    channel 1", 0.1, 1.0, 0.0); mscb_define("PowerDistribution", "Output",  mscb_driver,
-    "mscb401.psi.ch", 65535, 27, "Enable channel 2", 0.1, 1.0, 0.0);
-    mscb_define("PowerDistribution", "Output",  mscb_driver, "mscb401.psi.ch", 65535, 28, "Enable
-    channel 3", 0.1, 1.0, 0.0); mscb_define("PowerDistribution", "Output",  mscb_driver,
-    "mscb401.psi.ch", 65535, 30, "Enable channel 4", 0.1, 1.0, 0.0);
-    mscb_define("PowerDistribution", "Output",  mscb_driver, "mscb401.psi.ch", 65535, 34, "Enable
-    channel 5", 0.1, 1.0, 0.0); mscb_define("PowerDistribution", "Output",  mscb_driver,
-    "mscb401.psi.ch", 65535, 35, "Enable channel 6", 0.1, 1.0, 0.0);
-    mscb_define("PowerDistribution", "Output",  mscb_driver, "mscb401.psi.ch", 65535, 36, "Enable
-    channel 7", 0.1, 1.0, 0.0); mscb_define("PowerDistribution", "Output",  mscb_driver,
-    "mscb401.psi.ch", 65535, 37, "Enable channel 8", 0.1, 1.0, 0.0);
-
-    mscb_define("PowerDistribution", "Output",  mscb_driver, "mscb401.psi.ch", 65535, 25, "Reset
-    ch1-4", 0.1, 1.0, 0.0); mscb_define("PowerDistribution", "Output",  mscb_driver,
-    "mscb401.psi.ch", 65535, 33, "Reset ch5-8", 0.1, 1.0, 0.0);
-
-    mscb_define("PowerDistribution", "Input",  mscb_driver, "mscb401.psi.ch", 65535, 1, "OC ch1",
-    0.1, 1.0, 0.0); mscb_define("PowerDistribution", "Input",  mscb_driver, "mscb401.psi.ch", 65535,
-    2, "OC ch2", 0.1, 1.0, 0.0); mscb_define("PowerDistribution", "Input",  mscb_driver,
-    "mscb401.psi.ch", 65535, 3, "OC ch3", 0.1, 1.0, 0.0); mscb_define("PowerDistribution", "Input",
-    mscb_driver, "mscb401.psi.ch", 65535, 4, "OC ch4", 0.1, 1.0, 0.0);
-    mscb_define("PowerDistribution", "Input",  mscb_driver, "mscb401.psi.ch", 65535, 9, "OC ch5",
-    0.1, 1.0, 0.0); mscb_define("PowerDistribution", "Input",  mscb_driver, "mscb401.psi.ch", 65535,
-    10, "OC ch6", 0.1, 1.0, 0.0); mscb_define("PowerDistribution", "Input",  mscb_driver,
-    "mscb401.psi.ch", 65535, 11, "OC ch7", 0.1, 1.0, 0.0); mscb_define("PowerDistribution", "Input",
-    mscb_driver, "mscb401.psi.ch", 65535, 12, "OC ch8", 0.1, 1.0, 0.0);
-
-    mscb_define("PowerDistribution", "Input",  mscb_driver, "mscb401.psi.ch", 65535, 17, "Current
-    ch1", 0.01, 5.0, 0.0); mscb_define("PowerDistribution", "Input",  mscb_driver, "mscb401.psi.ch",
-    65535, 18, "Current ch2", 0.01, 5.0, 0.0); mscb_define("PowerDistribution", "Input",
-    mscb_driver, "mscb401.psi.ch", 65535, 19, "Current ch3", 0.01, 5.0, 0.0);
-    mscb_define("PowerDistribution", "Input",  mscb_driver, "mscb401.psi.ch", 65535, 20, "Current
-    ch4", 0.01, 5.0, 0.0); mscb_define("PowerDistribution", "Input",  mscb_driver, "mscb401.psi.ch",
-    65535, 42, "Current ch5", 0.01, 5.0, 0.0); mscb_define("PowerDistribution", "Input",
-    mscb_driver, "mscb401.psi.ch", 65535, 43, "Current ch6", 0.01, 5.0, 0.0);
-    mscb_define("PowerDistribution", "Input",  mscb_driver, "mscb401.psi.ch", 65535, 44, "Current
-    ch7", 0.01, 5.0, 0.0); mscb_define("PowerDistribution", "Input",  mscb_driver, "mscb401.psi.ch",
-    65535, 45, "Current ch8", 0.01, 5.0, 0.0);*/
-
     // Get N equipments
     unsigned int nEq = sizeof(equipment) / sizeof(equipment[0]);
     if (nEq < 2) {
@@ -446,9 +145,7 @@ INT frontend_init() {
                equipment[i].name, equipment[i].info.event_id);
 
     //  allow equipment name starts to recognize supply type
-    std::vector<std::string> genysis_names = {"Gen", "gen", "tdk", "TDK"};
     std::vector<std::string> hameg_names = {"HMP", "hmp", "ham", "HAM", "Lab", "lab", "LVS"};
-    std::vector<std::string> keithley_names = {"Kei", "kei", "KEI", "HVS"};
 
     for (unsigned int eqID = 0; eqID < nEq - 1; eqID++) {
         std::cout << "start init Equipment id " << eqID << std::endl;
@@ -461,42 +158,16 @@ INT frontend_init() {
         std::string driver_name = driver_settings["DriverName"];
 
         // identify type and instatiate driver
-        if (std::find(genysis_names.begin(), genysis_names.end(), shortname) !=
-            genysis_names.end()) {
-            drivers.emplace_back(new GenesysDriver(equipment[eqID].name, &equipment[eqID].info));
-        } else if (std::find(hameg_names.begin(), hameg_names.end(), shortname) !=
+        if (std::find(hameg_names.begin(), hameg_names.end(), shortname) !=
                    hameg_names.end()) {
             if (driver_name == "HMP4040")
                 drivers.emplace_back(
                     new HMP4040Driver(equipment[eqID].name, &equipment[eqID].info));
-            else if (driver_name == "NGP824")
-                drivers.emplace_back(
-                    new NGP824Driver(equipment[eqID].name, &equipment[eqID].info));
             else {
                 std::cout << "Driver name " << driver_settings["DriverName"]
                           << " not recognized. Set to default = HMP4040\n";
                 drivers.emplace_back(
                     new HMP4040Driver(equipment[eqID].name, &equipment[eqID].info));
-            }
-        } else if (std::find(keithley_names.begin(), keithley_names.end(), shortname) !=
-                   keithley_names.end()) {
-            if (driver_name == "Keithley2450")
-                drivers.emplace_back(
-                    new Keithley2450Driver(equipment[eqID].name, &equipment[eqID].info));
-            else if (driver_name == "Keithley2400")
-                drivers.emplace_back(
-                    new Keithley2400Driver(equipment[eqID].name, &equipment[eqID].info));
-            else if (driver_name == "Keithley2611B")
-                drivers.emplace_back(
-                    new Keithley2611BDriver(equipment[eqID].name, &equipment[eqID].info));
-            else if (driver_name == "Keithley6487")
-                drivers.emplace_back(
-                    new Keithley6487Driver(equipment[eqID].name, &equipment[eqID].info));
-            else {
-                std::cout << "Driver name " << driver_settings["DriverName"]
-                          << " not recognized. Set to default = Keithley2611B\n";
-                drivers.emplace_back(
-                    new Keithley2611BDriver(equipment[eqID].name, &equipment[eqID].info));
             }
         } else if (name == std::string("PowerDistribution")) {
             // do nothing, also no warning
@@ -631,52 +302,6 @@ INT read_hameg_power0(char* pevent, INT off) {
 
 INT read_hameg_power1(char* pevent, INT off) {
     return read_hameg_power(pevent, off, "LVSUPPLY1", "1");
-}
-
-INT read_hameg_power2(char* pevent, INT off) {
-    return read_hameg_power(pevent, off, "HAMEG2", "2");
-}
-
-/*
-
-INT read_hameg_power3(char *pevent, INT off)
-{
-  return read_hameg_power(pevent, off, "HAMEG3", "3");
-}
-
-INT read_hameg_power4(char *pevent, INT off)
-{
-  return read_hameg_power(pevent, off, "HAMEG4", "4");
-}
-
-INT read_hameg_power5(char *pevent, INT off)
-{
-  return read_hameg_power(pevent, off, "HAMEG5", "5");
-}
-
-INT read_hameg_power6(char *pevent, INT off)
-{
-  return read_hameg_power(pevent, off, "HAMEG6", "6");
-}
-
-INT read_hameg_power7(char *pevent, INT off)
-{
-  return read_hameg_power(pevent, off, "HAMEG7", "7");
-}
-
-
-INT read_hameg_power8(char *pevent, INT off)
-{
-  return read_hameg_power(pevent, off, "HAMEG8", "8");
-}
-*/
-
-INT read_keithley_power0(char* pevent, INT off) {
-    return read_hameg_power(pevent, off, "HVSUPPLY0", "0");
-}
-
-INT read_keithley_power1(char* pevent, INT off) {
-    return read_hameg_power(pevent, off, "HVSUPPLY1", "1");
 }
 
 INT frontend_loop() { return SUCCESS; }
