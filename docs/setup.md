@@ -272,8 +272,8 @@ Build:
 
 ```bash
 make
-make flow
 make app
+make flow
 ```
 
 Upload:
@@ -349,6 +349,12 @@ cd ~/musip/firmware/a10_board
 make pgm
 make app_upload
 ```
+
+To program the Arria 10 board permanently also do
+```bash
+../a10_tcl/program.sh
+```
+
 
 ### Load Driver
 
