@@ -8,8 +8,8 @@ export STOPTIME=500ns
 
 entity=$(basename "$0" .sh)
 
-../../../../common/firmware/util/sim.sh "$entity.vhd" \
-../*.vhd ../../../../common/firmware/registers/*.vhd \
+../../../../util/sim.sh "$entity.vhd" \
+../*.vhd ../../../../registers/*.vhd \
 ../../../fe_mupix/*.vhd \
 ../../../fe_mupix/mupix_block/comp_type_const/*.vhd \
 ../../../fe_mupix/mupix_block/data_unpacker/*.vhd \
@@ -18,9 +18,9 @@ entity=$(basename "$0" .sh)
 ../../../fe_mupix/mupix_block/sorter/*.vhd \
 ../../../fe_mupix/mupix_block/*.vhd \
 ../../FEB_common/*.vhd ../../../fe/*.vhd \
-../../../../common/firmware/util/quartus/*.vhd \
+../../../../util/quartus/*.vhd \
 ../../FEB_common/sorter_common/*.vhd ../../FEB_common/sorter_common/*.vhd \
 ../../FEB_common/lvds/*.vhd \
 ../../FEB_mutrig/*.vhd \
-../../../../common/firmware/a10/swb/*.vhd ../../../../common/firmware/a10/link/*.vhd \
-../../../fe/util/*.vhd ../../../fe/util/quartus/*.vhd ../../../../common/firmware/a10/*.vhd
+../../../../a10_board/a10/swb/*.vhd ../../../../a10_board/a10/link/*.vhd \
+../../../fe/util/*.vhd ../../../fe/util/quartus/*.vhd ../../../../a10_board/a10/*.vhd

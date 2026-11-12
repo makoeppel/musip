@@ -1,10 +1,10 @@
 #pragma once
 
-#include "../../fe/generated/mupix_registers.h"
-#include "../../fe/generated/sorter_registers.h"
-#include "../../fe/generated/lvds_registers.h"
+#include "../../../registers/mupix_registers.h"
+#include "../../../registers/sorter_registers.h"
+#include "../../../registers/lvds_registers.h"
 
-using namespace mu3e::daq::feb;
+//using namespace mu3e::daq::feb;
 
 //declaration of interface to scifi module: hardware access, menu, slow control handler
 struct mupix_t {

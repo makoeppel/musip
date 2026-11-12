@@ -24,4 +24,4 @@ set_global_assignment -name QIP_FILE [file join $::quartus(qip_path) "../firmwar
 # TODO: this is needed for the sorter we can remove it when we have a common rec
 set_global_assignment -name VHDL_FILE [file join $::quartus(qip_path) "../firmware/FEB_mutrig/mutrig_types.vhd"]
 
-set_global_assignment -name QIP_FILE [file join $::quartus(qip_path) "../../common/firmware/a10/link/include.qip"]
+set_global_assignment -name QIP_FILE [file join $::quartus(qip_path) "../../a10_board/a10/link/include.qip"]

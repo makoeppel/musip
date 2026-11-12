@@ -8,7 +8,7 @@ export STOPTIME=80us
 
 entity=$(basename "$0" .sh)
 
-../../../../common/firmware/util/sim.sh "$entity.vhd" \
+../../../../util/sim.sh "$entity.vhd" \
     ../*.vhd ../../../fe/registers/mudaq.vhd \
-    ../../../../common/firmware/util/*.vhd \
-    ../../../../common/firmware/util/quartus/*.vhd
+    ../../../../util/*.vhd \
+    ../../../../util/quartus/*.vhd

@@ -8,10 +8,10 @@ export STOPTIME=10000ns
 
 entity=$(basename "$0" .sh)
 
-../../../../common/firmware/util/sim.sh "$entity.vhd" \
-../*.vhd ../../../../common/firmware/registers/*.vhd \
-../../../../common/firmware/util/*.vhd ../../../fe/*.vhd \
-../../../../common/firmware/util/quartus/*.vhd \
+../../../../util/sim.sh "$entity.vhd" \
+../*.vhd ../../../../registers/*.vhd \
+../../../../util/*.vhd ../../../fe/*.vhd \
+../../../../util/quartus/*.vhd \
 ../sorter_common/*.vhd ../../FEB_mutrig/*.vhd \
-../../../../common/firmware/a10/swb/*.vhd ../../../../common/firmware/a10/link/*.vhd \
-../../../fe/util/*.vhd ../../../fe/util/quartus/*.vhd ../../../../common/firmware/a10/*.vhd
+../../../../a10_board/a10/swb/*.vhd ../../../../a10_board/a10/link/*.vhd \
+../../../fe/util/*.vhd ../../../fe/util/quartus/*.vhd ../../../../a10/*.vhd

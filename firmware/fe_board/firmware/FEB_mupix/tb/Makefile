@@ -17,9 +17,9 @@ all: tb_data_unpacker_outer tb_sorter
 
 # COCOTB_TOPLEVEL is the name of the toplevel module in your Verilog or VHDL file
 # COCOTB_TEST_MODULES is the basename of the Python test file(s)
-tb_data_unpacker_outer: VHDL_SOURCES += $(PWD)/../../../../common/firmware/registers/mupix_registers.vhd \
-        $(PWD)/../../../../common/firmware/registers/mudaq.vhd \
-        $(PWD)/../../../../common/firmware/registers/mupix.vhd \
+tb_data_unpacker_outer: VHDL_SOURCES += $(PWD)/../../../../registers/mupix_registers.vhd \
+        $(PWD)/../../../../registers/mudaq.vhd \
+        $(PWD)/../../../../registers/mupix.vhd \
         $(PWD)/../../../fe/util/util_slv.vhd \
         $(PWD)/../../../fe/util/util_pkg.vhd \
         $(PWD)/../../../fe_mupix/mupix_block/data_unpacker/mapping_functions.vhd \
@@ -31,9 +31,9 @@ tb_data_unpacker_outer:
 	$(run_test)
 
 
-tb_sorter: VHDL_SOURCES = $(PWD)/../../../../common/firmware/registers/mupix_registers.vhd \
-        $(PWD)/../../../../common/firmware/registers/mudaq.vhd \
-        $(PWD)/../../../../common/firmware/registers/mupix.vhd \
+tb_sorter: VHDL_SOURCES = $(PWD)/../../../../registers/mupix_registers.vhd \
+        $(PWD)/../../../../registers/mudaq.vhd \
+        $(PWD)/../../../../registers/mupix.vhd \
         $(PWD)/../../../fe/util/util_slv.vhd \
         $(PWD)/../../../fe/util/util_pkg.vhd \
         $(PWD)/../../../fe_mupix/mupix_block/data_unpacker/mapping_functions.vhd \
@@ -45,7 +45,7 @@ tb_sorter: VHDL_SOURCES = $(PWD)/../../../../common/firmware/registers/mupix_reg
         $(PWD)/../../FEB_mutrig/mutrig_types.vhd \
         $(PWD)/../../FEB_common/sorter_common/sequencer_NG.vhd \
         $(PWD)/../../FEB_common/sorter_common/sorter_reg_mapping.vhd \
-        $(PWD)/../../../../common/firmware/registers/sorter_registers.vhd \
+        $(PWD)/../../../../registers/sorter_registers.vhd \
         $(PWD)/top_sorter_test.vhd
 tb_sorter: COCOTB_TOPLEVEL = top_sorter_test
 tb_sorter: COCOTB_TEST_MODULES = tb_sorter
@@ -56,7 +56,7 @@ tb_sorter:
 # Common to all tests
 COMPILE_ARGS += --std=08 --ieee=standard -fexplicit -fsynopsys --mb-comments -fpsl
 SIM_ARGS += --disp-tree=inst --ieee-asserts=disable-at-0 --assert-level=failure --backtrace-severity=warning --vcd=$(COCOTB_TOPLEVEL).vcd --wave=$(COCOTB_TOPLEVEL).ghw --fst=$(COCOTB_TOPLEVEL).fst --psl-report=$(COCOTB_TOPLEVEL).psl-report
-export PYTHONPATH := $(PWD):$(PWD)/../../../../common/firmware/util:$(PYTHONPATH)
+export PYTHONPATH := $(PWD):$(PWD)/../../../../util:$(PYTHONPATH)
 
 # -- shared runner -------------------------------------------
 define run_test
