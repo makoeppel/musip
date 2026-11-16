@@ -2,7 +2,17 @@ const setup = "musip"; // Options available: "musip" and "pioneer"
 
 const setups = {
     musip: {
-	mask_path: ["/home/mu3e/musip/online/userfiles/maskfiles"],
+	//Paths:
+	online_dir: "/home/musip/musip/online/",   // MIDAS experiment dir, mhttpd serves userfiles/ from here
+	mask_dir: "userfiles/maskfiles/",           // relative to online_dir
+	analyzer_mask_dir: "/home/musip/musip/bt2026/musip/output/maskfiles_analyzer",
+	mask_sets: {                                // sub-dirs of mask_dir used by the "mask copy" buttons
+	    SelEdgeMask: "edge_masks",
+	    SelEmptyMask: "empty_masks",
+	    SelBackupPiE5: "backup_pie5_2026",
+	    SelCornerChip0: "chip0_corner"
+	},
+	mask_script: "masking_pioneer_2.py",
         features: ["keithley", "cooling"],
 	n_quads: 6,
 	//Titles:
@@ -17,12 +27,26 @@ const setups = {
 	channel_hv1_def: 3,
 	channel_hv0_name: "MSCB382 - Layer 5",
         channel_hv1_name: "MSCB382 - Layer 1",
+        keithley0_title: "Keithley A",
+        keithley0_desc: "Layer 0",
+        keithley1_title: "Keithley B",
+        keithley1_desc: "Layer 4",
         hvBox_supplyChannel: "/Equipment/LVSUPPLY1/Variables/State[3]",
         hvBox_supplyChannelSet: "/Equipment/LVSUPPLY1/Variables/Set State[3]"
     },
 
     pioneer: {
-	mask_path: ["/home"],     
+	//Paths:
+	online_dir: "/home/pinky/online/",
+	mask_dir: "userfiles/maskfiles/",
+	analyzer_mask_dir: "/home/pinky/bt2026/musip/output/maskfiles_analyzer",
+	mask_sets: {
+	    SelEdgeMask: "edge_masks",
+	    SelEmptyMask: "empty_masks",
+	    SelBackupPiE5: "backup_pie5_2026",
+	    SelCornerChip0: "chip0_corner"
+	},
+	mask_script: "masking_pioneer_2.py",
         features: ["keins"],
 	n_quads: 2,
 	//Titles:
@@ -37,6 +61,10 @@ const setups = {
         channel_hv1_def: 1,
         channel_hv0_name: "",
         channel_hv1_name: "",
+        keithley0_title: "Keithley A",
+        keithley0_desc: "",
+        keithley1_title: "Keithley B",
+        keithley1_desc: "",
 	hvBox_supplyChannel: "/Equipment/LVSUPPLY1/Variables/State[2]",   
 	hvBox_supplyChannelSet: "/Equipment/LVSUPPLY1/Variables/Set State[2]"
     }

@@ -99,6 +99,10 @@
             document.getElementById("channel_hv1").value = cfg.channel_hv1_def;
             document.getElementById("channel_hv0_name").textContent = cfg.channel_hv0_name;
             document.getElementById("channel_hv1_name").textContent = cfg.channel_hv1_name;
+            document.getElementById("keithley0_title").textContent = cfg.keithley0_title;
+            document.getElementById("HVSUPPLY1_0").textContent = cfg.keithley0_desc;
+            document.getElementById("keithley1_title").textContent = cfg.keithley1_title;
+            document.getElementById("HVSUPPLY2_0").textContent = cfg.keithley1_desc;
 	    document.getElementById("hv0_supplyChannel").dataset.odbPath = cfg.hvBox_supplyChannel;
             document.getElementById("hv0_supplyChannelSet").dataset.odbPath = cfg.hvBox_supplyChannelSet;
             document.getElementById("hv1_supplyChannel").dataset.odbPath = cfg.hvBox_supplyChannel;
@@ -230,7 +234,7 @@
                 let mask = rpc.result.data[0];
 
                 // Position of the chip bit in the complete mask
-                const bit = quad * 4 + chip;
+                const bit = (quad % 2) * 4 + chip;
 
 	        // Toggle the bit
                 mask ^= (1 << bit);
@@ -483,11 +487,12 @@
 	        let paths = rpc.result.data[0];
 
     		let paths_short = paths.map(path =>
-	            path.replace("/home/pinky/online/", "")
-		    //TODO: replace with path from config
-		);	
+		    // Full path -> URL relative to the experiment dir served by mhttpd,
+		    // e.g. <online_dir>userfiles/maskfiles/x.bin -> userfiles/maskfiles/x.bin
+		    path.startsWith(cfg.online_dir) ? path.slice(cfg.online_dir.length) : path
+		);
 
-		fetch(paths_short[chip] + "?v=" + Date.now())  //userfiles/maskfiles/mask_${chip}.bin`)
+		fetch(paths_short[chip] + "?v=" + Date.now())
 	        .then(r => r.arrayBuffer())
 	        .then(buffer => {
 
@@ -570,42 +575,25 @@
 		"/PySequencer/Param/Value/flag_merge"
     	    ];
 
-	    // TODO: hardoced paths!!! need to replaced by config file input
-            const params = {
-                SelEdgeMask: [
-		    "/home/pinky/online/userfiles/maskfiles/edge_masks",
-		    "/home/pinky/online/userfiles/maskfiles/",
-		    "mask copy"
-		],
-		SelEmptyMask: [
-                    "/home/pinky/online/userfiles/maskfiles/empty_masks",
-                    "/home/pinky/online/userfiles/maskfiles/",
-                    "mask copy"
-		],
-		SelBackupPiE5: [
-		    "/home/pinky/online/userfiles/maskfiles/backup_pie5_2026",
-		    "/home/pinky/online/userfiles/maskfiles/",
-		    "mask copy"
-		],
-                SelCornerChip0: [
-                    "/home/pinky/online/userfiles/maskfiles/chip0_corner",
-                    "/home/pinky/online/userfiles/maskfiles/",
-                    "mask copy"
-                ],
-		SelRunMask: [
-		    "/home/pinky/bt2026/musip/output/maskfiles_analyzer",
-		    "/home/pinky/online/userfiles/maskfiles/",
-		    "mask run"
-		]
-            };
+	    // Source/destination paths come from config_quads_svgBased.js
+	    const maskDest = cfg.online_dir + cfg.mask_dir;
+	    let params;
+	    if (command === "SelRunMask") {
+	        params = [cfg.analyzer_mask_dir, maskDest, "mask run"];
+	    } else if (command in cfg.mask_sets) {
+	        params = [maskDest + cfg.mask_sets[command], maskDest, "mask copy"];
+	    } else {
+	        dlgAlert("Unknown mask command: " + command);
+	        return;
+	    }
 
             console.log("Run number for masking: " + runNumber + ", merge flag: " + flag_merge);
-	    const tmp_params = [...params[command], runNumber, flag_merge];	
+	    const tmp_params = [...params, runNumber, flag_merge];
 
 	    // 1. Set the script filename
 	    await mjsonrpc_db_paste(
 	        [pySeqPath],
-	        ["masking_pioneer_2.py"]
+	        [cfg.mask_script]
 	    );
 
 	    // 2. Load the new file
@@ -628,7 +616,7 @@
 	    
             await waitForPySequencerFinished();
 
-	    if (command === "SelEdgeMask"  || command === "SelEmptyMask" || command === "SelRunMask" || command === "SelBackupPiE5" || command === "SelCornerChip0") {
+	    if (command === "SelRunMask" || command in cfg.mask_sets) {
 	        const svgObjects = document.querySelectorAll(".svgObjectMask");
                 svgObjects.forEach(function (obj, index) {
                     setupMask(obj, index);
@@ -1009,7 +997,7 @@
             <td id="channel_hv1_name" style="text-align: center"></td>
         </tr>
         <tr data-setup="keithley">
-            <th>Keithley</th>
+            <th id="keithley0_title">Keithley</th>
             <td style="text-align: center"><div class="modbbox" style="width: 20px; height: 20px;" data-odb-path="/Equipment/K2450/Variables/Output[0]" data-color="lightgreen" data-background-color="red"></div></td>
             <td style="text-align: center"><input type="checkbox" name="CheckboxHVNewPixels" class="modbcheckbox" data-odb-path="/Equipment/K2450/Variables/Output[0]"></input></td>
             <th>0</th>
@@ -1021,7 +1009,7 @@
             <td id="HVSUPPLY1_0" style="text-align: center">New quads HV</td>
         </tr>
         <tr data-setup="keithley">
-            <th>Keithley B</th>
+            <th id="keithley1_title">Keithley B</th>
             <td style="text-align: center"><div class="modbbox" style="width: 20px; height: 20px;" data-odb-path="/Equipment/K2450B/Variables/Output[0]" data-color="lightgreen" data-background-color="red"></div></td>
             <td style="text-align: center"><input type="checkbox" name="CheckboxHVNewPixels2" class="modbcheckbox" data-odb-path="/Equipment/K2450B/Variables/Output[0]"></input></td>
             <th>0</th>
@@ -1077,6 +1065,7 @@
 
     <div class="modb" id="feb0_chipMask" data-odb-path="/Equipment/Quads/Settings/DAQ/Links/ASICMask[0]" onchange="color_chips(this.value, 0);"></div>
     <div class="modb" id="feb1_chipMask" data-odb-path="/Equipment/Quads/Settings/DAQ/Links/ASICMask[1]" onchange="color_chips(this.value, 1);"></div>
+    <div class="modb" id="feb2_chipMask" data-odb-path="/Equipment/Quads/Settings/DAQ/Links/ASICMask[2]" onchange="color_chips(this.value, 2);"></div>
     <div class="modb" id="thHigh_values" data-odb-path="/Equipment/Quads/Settings/Config/VDACS/ThHigh" onchange="updateThreshold(this.value);"></div>
 
     <table class="mtable">
