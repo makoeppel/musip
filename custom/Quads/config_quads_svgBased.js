@@ -9,7 +9,6 @@ const setups = {
 	mask_sets: {                                // sub-dirs of mask_dir used by the "mask copy" buttons
 	    SelEdgeMask: "edge_masks",
 	    SelEmptyMask: "empty_masks",
-	    SelBackupPiE5: "backup_pie5_2026",
 	    SelCornerChip0: "chip0_corner"
 	},
 	mask_script: "masking_pioneer_2.py",
@@ -25,8 +24,8 @@ const setups = {
 	node_hv_max: 2,
 	channel_hv0_def: 2,
 	channel_hv1_def: 3,
-	channel_hv0_name: "MSCB382 - Layer 5",
-        channel_hv1_name: "MSCB382 - Layer 1",
+	channel_hv0_name: "MSCB382 - Layer 1,2,3,5",
+        channel_hv1_name: "MSCB382 - none",
         keithley0_title: "Keithley A",
         keithley0_desc: "Layer 0",
         keithley1_title: "Keithley B",
