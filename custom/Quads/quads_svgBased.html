@@ -145,12 +145,21 @@
 	function setupQuads() {
 	    const container = document.getElementById('quad_container');
 	    container.innerHTML = '';
+	    container.style.flexDirection = 'column';
+	    container.style.alignItems = 'center';
+	    container.style.gap = '20px';
+
+	    // Max. 4 quads per row (e.g. 6 -> 4 + 2), keeps FEB pairs on one row
+	    const quadsPerRow = 4;
+	    let row;
 
 	    for (let i = 0; i < n_quads; i++) {
-	        if (i > 0) {
-	            const gap = document.createElement('div');
-	            gap.style.width = '20px';
-	            container.appendChild(gap);
+	        if (i % quadsPerRow === 0) {
+	            row = document.createElement('div');
+	            row.style.display = 'flex';
+	            row.style.justifyContent = 'center';
+	            row.style.gap = '20px';
+	            container.appendChild(row);
 	        }
 
 	        const quad = document.createElement('object');
@@ -160,7 +169,7 @@
 	        quad.data = 'Quads/Quad_sketch.svg';
 	        quad.style.width = '250px';
 
-	        container.appendChild(quad);
+	        row.appendChild(quad);
 	    }
 	}
 
