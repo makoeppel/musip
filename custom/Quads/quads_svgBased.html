@@ -496,9 +496,12 @@
 	        let paths = rpc.result.data[0];
 
     		let paths_short = paths.map(path =>
-		    // Full path -> URL relative to the experiment dir served by mhttpd,
-		    // e.g. <online_dir>userfiles/maskfiles/x.bin -> userfiles/maskfiles/x.bin
-		    path.startsWith(cfg.online_dir) ? path.slice(cfg.online_dir.length) : path
+		    // Convert to a URL relative to the experiment dir served by mhttpd:
+		    //   <online_dir>userfiles/maskfiles/x.bin -> userfiles/maskfiles/x.bin
+		    //   x.bin (bare filename)                -> userfiles/maskfiles/x.bin
+		    path.startsWith(cfg.online_dir) ? path.slice(cfg.online_dir.length)
+		        : !path.includes("/") ? cfg.mask_dir + path
+		        : path
 		);
 
 		fetch(paths_short[chip] + "?v=" + Date.now())
