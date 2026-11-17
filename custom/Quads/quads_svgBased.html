@@ -13,6 +13,18 @@
    <style>
       .mtable td { padding: 2px; }
 
+      /* Keep the Chip control panel loaded while another tab is shown. With
+         display:none (midas.css .mpanel) the browser reloads the quad SVGs on
+         every tab switch, and Safari sometimes doesn't draw the reloaded ones.
+         Moving the panel off screen instead keeps them loaded. */
+      #quad_control.mpanel:not(.active) {
+          display: block !important;
+          position: absolute;
+          left: -10000px;
+          top: 0;
+          visibility: hidden;
+      }
+
       .chip-action-cell {
           text-align: left;
       }
@@ -758,14 +770,6 @@
 		                "chip0:", !!obj.contentDocument?.getElementById("chip0")));
 		obj.addEventListener("error", () =>
 		    console.error(`[quad${index}] SVG failed to load`));
-		// Safari workaround: <object> SVGs reloaded after a tab switch are sometimes
-		// not drawn. Briefly changing a harmless style forces a redraw.
-		obj.addEventListener("load", () => {
-		    obj.style.transform = "translateZ(0)";
-		    requestAnimationFrame(() => requestAnimationFrame(() => {
-		        obj.style.transform = "";
-		    }));
-		});
                 // Add a load event listener to each <object>
                 obj.addEventListener("load", function () {
                     // Check for pairs (=2) since two quads connect to one FEB
