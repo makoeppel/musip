@@ -5,7 +5,7 @@ const setups = {
 	//Paths:
 	online_dir: "/home/musip/musip/online/",   // MIDAS experiment dir, mhttpd serves userfiles/ from here
 	mask_dir: "userfiles/maskfiles/",           // relative to online_dir
-	analyzer_mask_dir: "",                      // TODO: fill this with the right path (empty: run-mask row hidden)
+	analyzer_mask_dir: "/home/musip/musip/online/maskfiles_analyzer", // TODO: confirm if correct pth when analyzer is running (empty: run-mask row hidden)
 	mask_sets: {                                // sub-dirs of mask_dir used by the "mask copy" buttons (unlisted: row hidden)
 	    SelEdgeMask: "edge_masks",
 	    SelEmptyMask: "empty_masks",

@@ -91,22 +91,26 @@
                 const enabled = set === "SelRunMask" ? !!cfg.analyzer_mask_dir : set in cfg.mask_sets;
                 row.style.display = enabled ? "" : "none";
             });
+        }
 
-	    // Add History Panel for Musip setup (with cooling)
-	    if (cfg.features.includes("cooling")) {
-        	document.getElementById("coolingHistory").innerHTML = `
-                    <div class="mjshistory"
-                         data-group="Quads"
-                         data-panel="BlockTemp"
-                         style="width: 500px; height: 300px; margin:0 auto;">
-                    </div>
-        	`;
-            }
+        // Add History Panel for Musip setup (with cooling). Created only once at page
+        // load: mhistory_init() (body onload) draws it, a re-created div stays empty.
+        function setupCoolingHistory() {
+            if (!cfg.features.includes("cooling"))
+                return;
+            document.getElementById("coolingHistory").innerHTML = `
+                <div class="mjshistory"
+                     data-group="Quads"
+                     data-panel="BlockTemp"
+                     style="width: 500px; height: 300px; margin:0 auto;">
+                </div>
+            `;
         }
 
 	// Get setup from config file (config_quads_svgBased.js)
 	document.addEventListener("DOMContentLoaded", function () {   
 	    applySetup();
+	    setupCoolingHistory();
 	    setupQuads();
 	    setupMaskQuads();
 	    // Set some titles:
