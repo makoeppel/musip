@@ -214,6 +214,7 @@
 	        quad.className = 'svgObjectMask';
 	        quad.data = 'Quads/Quad_sketch.svg';
 	        quad.style.width = '300px';
+	        quad.style.height = '300px';
 
 	        row.appendChild(quad);
 	    }
@@ -498,6 +499,10 @@
 
 	function setupMask(obj, index) {
 	    const svgDoc = obj.contentDocument;
+	    // Safari draws the SVG at its fixed size (250x250 in Quad_sketch.svg)
+	    // instead of scaling it to the <object> box, so let it fill the box.
+	    svgDoc.documentElement.setAttribute('width', '100%');
+	    svgDoc.documentElement.setAttribute('height', '100%');
 	    // Remove previously drawn mask images before adding new ones
 	    svgDoc.querySelectorAll('image[data-chip]').forEach(img => img.remove());
 	    const numbOfFirstChip = index * 4;
@@ -529,6 +534,12 @@
 	        // Store chip number
 	    	const globalChipNumber = numbOfFirstChip + chip;
 		image.setAttribute("data-chip", globalChipNumber);
+
+	        // Tooltip (same helpers as on the Chip control tab)
+	        image.dataset.tooltip = "Quad " + index + " - Chip " + chip;
+	        image.addEventListener("mouseenter", e => showHtmlTooltip(e, image.dataset.tooltip));
+	        image.addEventListener("mousemove",  e => showHtmlTooltip(e, image.dataset.tooltip));
+	        image.addEventListener("mouseleave", hideHtmlTooltip);
 
 	        // Load the binary mask
 	        loadMask(image, globalChipNumber);
