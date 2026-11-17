@@ -77,10 +77,19 @@
 
         function applySetup() {
 
+            // Show/hide elements depending on the setup (config_quads_svgBased.js):
+            // 1) Features, e.g. data-setup="keithley" or "cooling"
             document.querySelectorAll("[data-setup]").forEach(element => {
-                //console.log("found one data setup", cfg.features);
                 element.style.display =
                     cfg.features.includes(element.dataset.setup) ? "" : "none";
+            });
+
+            // 2) Mask rows: only sets listed in cfg.mask_sets; the run-mask row only
+            //    if an analyzer mask directory is set
+            document.querySelectorAll("[data-mask-set]").forEach(row => {
+                const set = row.dataset.maskSet;
+                const enabled = set === "SelRunMask" ? !!cfg.analyzer_mask_dir : set in cfg.mask_sets;
+                row.style.display = enabled ? "" : "none";
             });
 
 	    // Add History Panel for Musip setup (with cooling)
@@ -654,6 +663,10 @@
 	    const maskDest = cfg.online_dir + cfg.mask_dir;
 	    let params;
 	    if (command === "SelRunMask") {
+	        if (!cfg.analyzer_mask_dir) {
+	            dlgAlert("No analyzer mask directory configured for this setup.");
+	            return;
+	        }
 	        params = [cfg.analyzer_mask_dir, maskDest, "mask run"];
 	    } else if (command in cfg.mask_sets) {
 	        params = [maskDest + cfg.mask_sets[command], maskDest, "mask copy"];
@@ -1341,7 +1354,7 @@
 	    <div id="quad_mask_container" style="display:flex;justify-content:center;"></div>
             </td>
         </tr>
-	<tr>
+	<tr data-mask-set="SelEdgeMask">
 	    <td>Select edge masks:</td>
 	    <td>
                 <button class="mbutton"
@@ -1350,7 +1363,7 @@
                 </button>
 	    </td>
 	</tr>
-        <tr>
+        <tr data-mask-set="SelEmptyMask">
             <td>Select empty masks:</td>
             <td>
                 <button class="mbutton"
@@ -1359,16 +1372,16 @@
                 </button>
             </td>
         </tr>
-        <tr>
-            <td>Select Backup masks (PiE5):</td>
+        <tr data-mask-set="SelBackup">
+            <td>Select backup masks:</td>
             <td>
                 <button class="mbutton"
-                        onclick="pysequencerAction('SelBackupPiE5')">
+                        onclick="pysequencerAction('SelBackup')">
                     Run Pysequencer (BackUp Masks)
                 </button>
             </td>
         </tr>
-        <tr>
+        <tr data-mask-set="SelCornerChip0">
             <td>Select Chip0 Left Top corner:</td>
             <td>
                 <button class="mbutton"
@@ -1377,7 +1390,7 @@
                 </button>
             </td>
         </tr>
-        <tr>
+        <tr data-mask-set="SelRunMask">
             <td>Select run-based masks:</td>
             <td>
                 <button class="mbutton"

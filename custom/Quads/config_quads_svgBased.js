@@ -5,11 +5,11 @@ const setups = {
 	//Paths:
 	online_dir: "/home/musip/musip/online/",   // MIDAS experiment dir, mhttpd serves userfiles/ from here
 	mask_dir: "userfiles/maskfiles/",           // relative to online_dir
-	analyzer_mask_dir: "/home/musip/musip/bt2026/musip/output/maskfiles_analyzer",
-	mask_sets: {                                // sub-dirs of mask_dir used by the "mask copy" buttons
+	analyzer_mask_dir: "",                      // TODO: fill this with the right path (empty: run-mask row hidden)
+	mask_sets: {                                // sub-dirs of mask_dir used by the "mask copy" buttons (unlisted: row hidden)
 	    SelEdgeMask: "edge_masks",
 	    SelEmptyMask: "empty_masks",
-	    SelCornerChip0: "chip0_corner"
+	    SelBackup: "backup_masks"
 	},
 	mask_script: "masking_pioneer_2.py",
         features: ["keithley", "cooling"],
@@ -42,7 +42,7 @@ const setups = {
 	mask_sets: {
 	    SelEdgeMask: "edge_masks",
 	    SelEmptyMask: "empty_masks",
-	    SelBackupPiE5: "backup_pie5_2026",
+	    SelBackup: "backup_pie5_2026",
 	    SelCornerChip0: "chip0_corner"
 	},
 	mask_script: "masking_pioneer_2.py",
