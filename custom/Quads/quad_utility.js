@@ -279,7 +279,7 @@ function setup_odb() {
 
     let data_ids = getDataIds(999);
 
-    let runPath = "/home/mu3e/musip/online/userfiles/maskfiles/";
+    let runPath = "/home/musip/musip/online/userfiles/maskfiles/";
     for (let i = 0; i < data_ids.length; i++){
         let id = data_ids[i];
         let path = `/Equipment/Quads/Settings/Config/TDACS/TDACFILE[${id}]`;
