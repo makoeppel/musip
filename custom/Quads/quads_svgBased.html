@@ -141,7 +141,7 @@
 	document.addEventListener('click', e => {
 	    const tab = e.target.closest('.mtab');
 	    if (tab) {
-	        console.log("clicked tab:", tab.dataset.target, performance.now().toFixed(0));
+	        console.log("clicked tab:", tab.dataset.target);
 	        setTimeout(() => {
 	            document.querySelectorAll('.mjshistory').forEach(h => {
 	                if (h.resize)
@@ -206,11 +206,7 @@
 		//console.log(quadId);
 
 		const quad = document.getElementById(quadId);
-        	if (!quad?.contentDocument) {
-		    console.warn(`[color_chips] ${quadId} skipped: no contentDocument`, performance.now().toFixed(0)); // DEBUG
-		    continue;
-		}
-		console.log(`[color_chips] ${quadId} mask=0x${address_byte.toString(16)}`, performance.now().toFixed(0)); // DEBUG
+        	if (!quad?.contentDocument) continue;
 	        const svgDoc = quad.contentDocument;
 
                 // Loop over the four chips in each quad
@@ -763,13 +759,6 @@
             // Iterate over each <object> element
             svgObjects.forEach(function (obj, index) {
 		console.log(obj, index);
-		// DEBUG: track SVG (re)loads, e.g. after tab switches
-		obj.addEventListener("load", () =>
-		    console.log(`[quad${index}] load`, performance.now().toFixed(0),
-		                "doc:", !!obj.contentDocument,
-		                "chip0:", !!obj.contentDocument?.getElementById("chip0")));
-		obj.addEventListener("error", () =>
-		    console.error(`[quad${index}] SVG failed to load`));
                 // Add a load event listener to each <object>
                 obj.addEventListener("load", function () {
                     // Check for pairs (=2) since two quads connect to one FEB
