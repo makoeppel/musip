@@ -768,15 +768,13 @@
         	        updateThreshold(value);
             	    });
 		 
-                    if (index % 2 === 0) { 
-			// Pairs of quads have one mask
-                        // Get the internal document of the loaded SVG
-			// TODO: check that asicMaskIndex is number!!!
-               	        mjsonrpc_db_get_value(`/Equipment/Quads/Settings/DAQ/Links/ASICMask[${asicMaskIndex}]`).then(function (rpc) {
-	                    let value = rpc.result.data[0];
-		            color_chips(value, asicMaskIndex);
-	                });
-		    }	    
+		    // Pairs of quads share one mask. Repaint on every quad's load, not only
+		    // the even one: the browser reloads the SVGs whenever the tab becomes
+		    // visible again, and the odd quad may finish loading after the even one.
+		    mjsonrpc_db_get_value(`/Equipment/Quads/Settings/DAQ/Links/ASICMask[${asicMaskIndex}]`).then(function (rpc) {
+		        let value = rpc.result.data[0];
+		        color_chips(value, asicMaskIndex);
+		    });
 		});
             });
         });
