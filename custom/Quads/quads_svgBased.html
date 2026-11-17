@@ -13,11 +13,12 @@
    <style>
       .mtable td { padding: 2px; }
 
-      /* Keep the Chip control panel loaded while another tab is shown. With
-         display:none (midas.css .mpanel) the browser reloads the quad SVGs on
-         every tab switch, and Safari sometimes doesn't draw the reloaded ones.
-         Moving the panel off screen instead keeps them loaded. */
-      #quad_control.mpanel:not(.active) {
+      /* Keep the Chip control and Chip masks panels loaded while another tab is
+         shown. With display:none (midas.css .mpanel) the browser reloads the
+         quad SVGs on every tab switch, and Safari sometimes doesn't draw the
+         reloaded ones. Moving the panels off screen instead keeps them loaded. */
+      #quad_control.mpanel:not(.active),
+      #quad_masks.mpanel:not(.active) {
           display: block !important;
           position: absolute;
           left: -10000px;
@@ -98,6 +99,7 @@
 	document.addEventListener("DOMContentLoaded", function () {   
 	    applySetup();
 	    setupQuads();
+	    setupMaskQuads();
 	    // Set some titles:
             document.getElementById("lvSupply0Title").textContent = cfg.lv_supply_0_title;
  	    document.getElementById("lvSupply1Title").textContent = cfg.lv_supply_1_title;
@@ -162,11 +164,11 @@
 	    container.style.gap = '20px';
 
 	    // Max. 4 quads per row (e.g. 6 -> 4 + 2), keeps FEB pairs on one row
-	    const quadsPerRow = 4;
+	    const maxQuadsPerRow = 4;
 	    let row;
 
 	    for (let i = 0; i < n_quads; i++) {
-	        if (i % quadsPerRow === 0) {
+	        if (i % maxQuadsPerRow === 0) {
 	            row = document.createElement('div');
 	            row.style.display = 'flex';
 	            row.style.justifyContent = 'center';
@@ -180,6 +182,38 @@
 	        quad.className = 'svgObject';
 	        quad.data = 'Quads/Quad_sketch.svg';
 	        quad.style.width = '250px';
+
+	        row.appendChild(quad);
+	    }
+	}
+
+	// Dynamic creation of the mask display (Chip masks tab), depending on n_quads
+	function setupMaskQuads() {
+	    const container = document.getElementById('quad_mask_container');
+	    container.innerHTML = '';
+	    container.style.flexDirection = 'column';
+	    container.style.alignItems = 'center';
+	    container.style.gap = '20px';
+
+	    // Max. 4 quads per row (e.g. 6 -> 4 + 2), keeps FEB pairs on one row
+	    const maxQuadsPerRow = 4;
+	    let row;
+
+	    for (let i = 0; i < n_quads; i++) {
+	        if (i % maxQuadsPerRow === 0) {
+	            row = document.createElement('div');
+	            row.style.display = 'flex';
+	            row.style.justifyContent = 'center';
+	            row.style.gap = '20px';
+	            container.appendChild(row);
+	        }
+
+	        const quad = document.createElement('object');
+	        quad.id = 'quad' + i + '_mask';
+	        quad.type = 'image/svg+xml';
+	        quad.className = 'svgObjectMask';
+	        quad.data = 'Quads/Quad_sketch.svg';
+	        quad.style.width = '300px';
 
 	        row.appendChild(quad);
 	    }
@@ -464,6 +498,8 @@
 
 	function setupMask(obj, index) {
 	    const svgDoc = obj.contentDocument;
+	    // Remove previously drawn mask images before adding new ones
+	    svgDoc.querySelectorAll('image[data-chip]').forEach(img => img.remove());
 	    const numbOfFirstChip = index * 4;
 
 	    for (let chip = 0; chip < 4; chip++) {
@@ -540,7 +576,7 @@
 	                    let ny = 255 - x;
 			    let newY;
 
-   			    if (chip === 0 || chip === 1 || chip === 4 || chip === 5) {
+   			    if (chip % 4 < 2) { // first two chips of each quad
 			        nx = 255 - y;
 				ny = x;
 				if (ny > 249)
@@ -1285,21 +1321,8 @@
     <table class="mtable">
         <tr><th colspan="2" class="mtableheader">Chip masks</th></tr>
         <tr><td colspan="2">
-	    <!-- TODO: Make this adjustable for n_quads -->
-            <div style="position:relative;width:100%;margin_auto">
-                <div style="display:flex;justify-content:center;">
-                <!-- Layer 0 -->
-		<div id="quad0_container" style="position:relative; width:400px;">
-                    <object id="quad0_mask" type="image/svg+xml" class="svgObjectMask"
-                            data="Quads/Quad_sketch.svg" style="width:400px;">
-	            </object>
-                </div>
-                <!-- Gap between Layers -->
-                <div style="width:20px;"></div>
-                <!-- Layer 1 -->
-                <object id="quad1_mask" type="image/svg+xml" class="svgObjectMask"
-                        data="Quads/Quad_sketch.svg" style="width:400px;"></object>
-            </div>
+	    <!-- Filled by setupMaskQuads(), depending on n_quads -->
+	    <div id="quad_mask_container" style="display:flex;justify-content:center;"></div>
             </td>
         </tr>
 	<tr>
