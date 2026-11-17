@@ -758,6 +758,14 @@
 		                "chip0:", !!obj.contentDocument?.getElementById("chip0")));
 		obj.addEventListener("error", () =>
 		    console.error(`[quad${index}] SVG failed to load`));
+		// Safari workaround: <object> SVGs reloaded after a tab switch are sometimes
+		// not drawn. Briefly changing a harmless style forces a redraw.
+		obj.addEventListener("load", () => {
+		    obj.style.transform = "translateZ(0)";
+		    requestAnimationFrame(() => requestAnimationFrame(() => {
+		        obj.style.transform = "";
+		    }));
+		});
                 // Add a load event listener to each <object>
                 obj.addEventListener("load", function () {
                     // Check for pairs (=2) since two quads connect to one FEB
