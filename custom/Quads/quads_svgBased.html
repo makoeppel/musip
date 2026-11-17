@@ -503,6 +503,9 @@
 	    // instead of scaling it to the <object> box, so let it fill the box.
 	    svgDoc.documentElement.setAttribute('width', '100%');
 	    svgDoc.documentElement.setAttribute('height', '100%');
+	    // Labels lie on top of the mask images: let the mouse pass through them,
+	    // otherwise hovering a label hides the tooltip of the chip underneath
+	    svgDoc.querySelectorAll('text').forEach(t => t.style.pointerEvents = 'none');
 	    // Remove previously drawn mask images before adding new ones
 	    svgDoc.querySelectorAll('image[data-chip]').forEach(img => img.remove());
 	    const numbOfFirstChip = index * 4;
@@ -643,7 +646,8 @@
 	        "/PySequencer/Param/Value/destination",
         	"/PySequencer/Param/Value/action",
 		"/PySequencer/Param/Value/runNumber",
-		"/PySequencer/Param/Value/flag_merge"
+		"/PySequencer/Param/Value/flag_merge",
+		"/PySequencer/Param/Value/nChips"
     	    ];
 
 	    // Source/destination paths come from config_quads_svgBased.js
@@ -659,7 +663,8 @@
 	    }
 
             console.log("Run number for masking: " + runNumber + ", merge flag: " + flag_merge);
-	    const tmp_params = [...params, runNumber, flag_merge];
+	    const nChips = n_quads * 4;   // 4 chips per quad
+	    const tmp_params = [...params, runNumber, flag_merge, nChips];
 
 	    // 1. Set the script filename
 	    await mjsonrpc_db_paste(
