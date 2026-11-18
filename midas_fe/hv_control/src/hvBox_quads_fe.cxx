@@ -22,7 +22,7 @@
 /*-- Globals -------------------------------------------------------*/
 
 /* The frontend name (client name) as seen by other MIDAS clients   */
-const char *frontend_name = "HV Frontend";
+const char *frontend_name = "HV Frontend Quads Only";
 /* The frontend file name, don't change it */
 const char *frontend_file_name = __FILE__;
 
@@ -77,10 +77,10 @@ INT frontend_init()
 
    /*---- set correct ODB device addresses ----*/
 
-   mdevice_mscbhv4 quadHV("Quad HV", "Quad HV modules", "192.168.10.15"); //this should not be hardcoded!
-   quadHV.set_hvmax(40);
+   mdevice_mscbhv4 quadHV("Quad HV", "Quad HV modules", "mscb382.psi.ch"); //this should not be hardcoded!
+   quadHV.set_hvmax(35);
    quadHV.define_box(1, {"quad 0", "quad 1", "none 0", "none 1"}, 35);
-   //quadHV.set_hvmax(50);
+   //quadHV.set_hvmax(35);
    //quadHV.define_box(2, {"quad 0", "none1", "none2", "none3"}, 75);
    quadHV.define_history_panel("US V", "Measured");
    quadHV.define_history_panel("US I", "Current");

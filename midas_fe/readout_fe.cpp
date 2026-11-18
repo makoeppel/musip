@@ -67,7 +67,8 @@ uint32_t cnt_loop = 0;
 mudaq::DmaMudaqDevice* mup = nullptr;
 mudaq::DmaMudaqDevice::DataBlock block;
 std::vector<uint32_t> lvds_banks;
-
+// TODO: make this an option
+midas::odb m_settings;
 
 static void print_swb_counters(mudaq::DmaMudaqDevice& mu) {
     // counter / rate
@@ -166,9 +167,11 @@ int init_mudaq(mudaq::MudaqDevice& mu) {
 int begin_of_run() {
     // setup  state register
     readout_state_regs = 0;
-
+    printf("1\n");
     // get copy of setting
-    midas::odb m_settings("/Equipment/Quads/Settings", true);
+    m_settings.connect("/Equipment/Quads/Settings");
+    // TODO: make this an option
+    // midas::odb m_settings("/Equipment/Quads/Settings", true);
 
 #ifdef NO_A10_BOARD
 
@@ -177,7 +180,7 @@ int begin_of_run() {
 
     // set all in reset
     mu.write_register_wait(RESET_REGISTER_W, reset_regs, 100);
-
+    printf("2\n");
     // empty dma buffer
     memset(dma_buf, 0, dma_buf_size);
 #endif
@@ -195,6 +198,7 @@ int begin_of_run() {
         uint32_t readout_state_regs = 0;
         readout_state_regs = SET_USE_BIT_GEN_LINK(readout_state_regs);
     }
+    printf("3\n");
 #endif
     use_software_dummy = (bool) m_settings["Readout"]["Software dummy"];
 
@@ -210,6 +214,8 @@ int begin_of_run() {
     // release reset
     mu.write_register_wait(RESET_REGISTER_W, 0x0, 100);
 #endif
+
+    printf("4\n");
 
     return SUCCESS;
 }
@@ -315,7 +321,6 @@ int read_stream_thread(void*) {
     for(int readout_enabled_prev = 0;;) {
         int readout_enabled_cur = is_readout_thread_enabled() && readout_enabled();
         if(readout_enabled_prev == 1 && readout_enabled_cur == 0) {
-            // stop generator
             printf("read_stream_thread: end of run\n");
             readout_enabled_prev = readout_enabled_cur;
         }
@@ -362,10 +367,12 @@ int read_stream_thread(void*) {
             continue;
         }
 
+        printf("4444 %i\n", mu.last_written_addr());
+
         // update ring-buffer write pointer
         if(auto wptr = sizeof(uint32_t) * mu.last_written_addr(); rb_wptr != wptr) {
             rb_wptr = wptr;
-            //printf("read_stream_thread: rptr/wptr = (%d)%08X/%08X\n", rb_rptr / RB_SIZE, rb_rptr % RB_SIZE, rb_wptr % RB_SIZE);
+            printf("read_stream_thread: rptr/wptr = (%d)%08X/%08X\n", rb_rptr / RB_SIZE, rb_rptr % RB_SIZE, rb_wptr % RB_SIZE);
         }
 
         // NOTE: maximum block size is 256 kB
@@ -408,7 +415,7 @@ int read_stream_thread(void*) {
             auto clock_end_create_event = std::chrono::steady_clock::now();
             auto dma_time = std::chrono::duration<double>(clock_end - clock_start).count();
             printf("nHits %i time %i\n", sizeof(hits)/sizeof(hits[0]), dma_time);
-            //m_settings["Readout"]["HitRate"] = (double) sizeof(hits)/sizeof(hits[0]) / (dma_time / 1e6);
+            m_settings["Readout"]["HitRate"] = (double) sizeof(hits)/sizeof(hits[0]) / (dma_time / 1e6);
         }
     }
 
@@ -421,6 +428,10 @@ int read_stream_thread(void*) {
 }
 
 int frontend_init() {
+
+    // TODO: make this an option
+    // get copy of setting
+    m_settings.connect("/Equipment/Quads/Settings");
 
     // setup max event size
     set_max_event_size(2*1024*1024);
@@ -462,20 +473,20 @@ int frontend_init() {
 }
 
 EQUIPMENT equipment[] = {{
-                             "Readout",     /* equipment name */
-                             {eventID_data, 0, /* event ID, trigger mask */
-                              "SYSTEM",        /* event buffer */
-                              EQ_USER,         /* equipment type */
-                              0,               /* event source */
-                              "MIDAS",         /* format */
-                              TRUE,            /* enabled */
-                              RO_RUNNING,      /* read always, except during
-                                                  transistions and update ODB */
-                              1000,            /* read every 1 sec */
-                              0,               /* stop run after this event limit */
-                              0,               /* number of sub events */
-                              0,               /* log history every event */
-                              "", "", ""},
-                             NULL, /*  routine */
-                         },
-                         {""}};
+        "Readout",     /* equipment name */
+        {eventID_data, 0, /* event ID, trigger mask */
+        "SYSTEM",        /* event buffer */
+        EQ_USER,         /* equipment type */
+        0,               /* event source */
+        "MIDAS",         /* format */
+        TRUE,            /* enabled */
+        RO_RUNNING,      /* read always, except during
+                            transistions and update ODB */
+        1000,            /* read every 1 sec */
+        0,               /* stop run after this event limit */
+        0,               /* number of sub events */
+        0,               /* log history every event */
+        "", "", ""},
+        NULL, /*  routine */
+    }, {""}
+};

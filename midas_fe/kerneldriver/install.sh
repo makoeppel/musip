@@ -1,7 +1,7 @@
 #!/bin/sh
 
 MODULE="mudaq"
-VERSION="${MUDAQ_VERSION:-0.1.2}"
+VERSION="${MUDAQ_VERSION:-0.1.3}"
 SOURCE_DIR="$(dirname "$(readlink -f "$0")")"
 LOAD_AFTER_INSTALL=1
 
@@ -51,8 +51,8 @@ if dkms status -m "$MODULE" -v "$VERSION" >/dev/null 2>&1; then
 fi
 
 dkms add -m "$MODULE" -v "$VERSION"
-dkms build -m "$MODULE" -v "$VERSION"
-dkms install -m "$MODULE" -v "$VERSION"
+dkms build --force -m "$MODULE" -v "$VERSION"
+dkms install --force -m "$MODULE" -v "$VERSION"
 
 if [[ $LOAD_AFTER_INSTALL -eq 1 ]]; then
 	modprobe -r "$MODULE" 2>/dev/null || true

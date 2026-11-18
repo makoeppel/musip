@@ -60,6 +60,9 @@ BOOL equipment_common_overwrite = TRUE;
 
 // configuration variables
 FEBSlowcontrolInterface* feb_sc;
+// TODO: make this an option
+midas::odb m_settings;
+midas::odb m_variables;
 
 uint8_t bitpattern_mupix[N_BYTES_MUPIX] = {};
 mudaq::DmaMudaqDevice* mup = nullptr;
@@ -382,7 +385,9 @@ void setup_history() {
 int begin_of_run() {
 // bring the FEBs into running
 #ifndef NO_A10_BOARD
-    odb m_settings("/Equipment/Quads/Settings", true);
+    printf("1\n");
+    // TODO: make this an option
+    //odb m_settings("/Equipment/Quads/Settings", true);
     midas::odb r("/Runinfo/Run number");
     uint32_t run_number = r;
     mup->write_register(RUN_NR_REGISTER_W, run_number);
@@ -392,13 +397,14 @@ int begin_of_run() {
     mup->write_register_wait(RESET_REGISTER_W, start_setup, 1000);
     mup->write_register(RESET_REGISTER_W, 0x0);
 
+    printf("2\n");
     // send run start
     write_command_by_name("Abort Run");
-    usleep(500000);  // we sleep here to wait until the command is processed
+    //usleep(500000);  // we sleep here to wait until the command is processed
     write_command_by_name("Stop Reset");
-    usleep(500000);  // we sleep here to wait until the command is processed
+    //usleep(500000);  // we sleep here to wait until the command is processed
     write_command_by_name("Run Prepare", run_number);
-    usleep(500000);  // we sleep here to wait until the command is processed
+    //usleep(500000);  // we sleep here to wait until the command is processed
 
     uint32_t link_active_from_register;
     uint16_t timeout_cnt = 300;
@@ -417,8 +423,12 @@ int begin_of_run() {
     } while ((link_active_from_register & link_active_from_odb) != link_active_from_odb &&
              (timeout_cnt > 0));
 
+    printf("3\n");
     if (timeout_cnt == 0) {
         cm_msg1(MINFO, "quads", "quad_fe", "Run %d start denied - check if FEBs alive", run_number);
+        cm_msg1(MINFO, "quads", "quad_fe", "link_active_from_register 0x%x", link_active_from_register);
+        cm_msg1(MINFO, "quads", "quad_fe", "link_active_from_odb 0x%x", link_active_from_odb);
+        cm_msg1(MINFO, "quads", "quad_fe", "link_active_from_register & link_active_from_odb 0x%x", (link_active_from_register & link_active_from_odb));
 
         for (int idx = 0; idx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); ++idx) {
             if (m_settings["DAQ"]["Links"]["FEBsActive"][idx]) {
@@ -474,7 +484,6 @@ void sc_settings_changed(midas::odb o) {
         "DataGenEnable",
         "DataGenDisable",
         "debug_readout_feb",
-        "Load Firmware"
     };
 
     std::vector<std::string> names_no_reset{
@@ -493,6 +502,10 @@ void sc_settings_changed(midas::odb o) {
         "energy_offset"
     };
 
+    // TODO: make this an option
+    // odb m_settings("/Equipment/Quads/Settings", true);
+    // odb m_variables("/Equipment/Quads/Variables", true);
+
     if( (name == "module_power_mask" || name == "module_power") ){
         UpdatePower(*feb_sc, m_settings);
     }
@@ -504,7 +517,6 @@ void sc_settings_changed(midas::odb o) {
 
         cm_msg1(MINFO, "quads", "sc_settings_changed", "Setting changed (%s)", name.c_str());
 
-        odb m_settings("/Equipment/Quads/Settings", true);
 
         if (name == "MupixConfig" && o) {
             ConfigureASICs(*feb_sc, m_settings, bitpattern_mupix);
@@ -603,62 +615,49 @@ void sc_settings_changed(midas::odb o) {
                 cm_msg1(MINFO, "quads", "on_settings_changed", "injection configuration failed!");
         }
 
-            if (name == "Load Firmware" && o) {
-                odb m_variables("/Equipment/Quads/Variables", true);
-                const int status = LoadFirmwareAll(*feb_sc, m_settings, m_variables, false);
-                if (status != FE_SUCCESS)
-                cm_msg1(MERROR, "Quads", "sc_settings_changed", "Firmware loading failed");
-            }
-
         // MUTRIG Commands //
         // *************** //
-        if(name == "init_tmb" && o){
-            odb m_variables("/Equipment/Quads/Variables", true);
+        if(name == "init_tmb" && o)
             TBinit(*feb_sc, m_settings, m_variables);
-        }
 
-        if(name == "TestPulsesTDC"){
+        if(name == "TestPulsesTDC")
             ChangeTDCTest(*feb_sc, m_settings);
-        }
 
-        if( name == "module_power"  && o){
+        if( name == "module_power"  && o)
             UpdatePower(*feb_sc, m_settings);
-        }
 
-        if (name == "temperature_IDs_read" && o) {
-            odb m_variables("/Equipment/Quads/Variables", true);
+        if (name == "temperature_IDs_read" && o)
             MuTRiG_temperature_IDs_read(*feb_sc, m_settings, m_variables);
-        }
+
         if (name == "dummy_data" || name == "dummy_data_n" || name == "dummy_data_fast")
             MuTRiG_dummy_data(*feb_sc, m_settings);
+
         if (name == "lapse_boundary" || name == "lapse_delay" || name == "lapse_replace_latency")
             MuTRiG_lapse_update(*feb_sc, m_settings);
+
         if (name == "resetskew")
             MuTRiG_resetskew(*feb_sc, m_settings);
 
-        if( name == "override_power_moduleid" && o){
+        if( name == "override_power_moduleid" && o)
             UpdatePowerOverride(*feb_sc, m_settings);
-        }
 
-        if ( name == "MutrigConfig" && o) {
+        if ( name == "MutrigConfig" && o)
             ConfigureMuTRiGASICs(*feb_sc, m_settings);
-        }
-        if ( name == "reset_datapath" && o) {
+
+        if ( name == "reset_datapath" && o)
             MuTRiG_reset_datapath(*feb_sc, m_settings);
-        }
-        if ( name == "reset_asics" && o) {
+
+        if ( name == "reset_asics" && o)
             MuTRiG_reset_asics(*feb_sc, m_settings);
-        }
-        if ( name == "reset_lvds" && o) {
+
+        if ( name == "reset_lvds" && o)
             MuTRiG_reset_lvds(*feb_sc, m_settings);
-        }
-        if ( name == "reset_counters" && o) {
+
+        if ( name == "reset_counters" && o)
             MuTRiG_reset_counters(*feb_sc, m_settings);
-        }
-        if (( name == "energy_scale") || ( name == "energy_offset")) {
+
+        if (( name == "energy_scale") || ( name == "energy_offset"))
             MuTRiG_energy_update(*feb_sc, m_settings);
-        }
-        
 
         // DAQ Commands //
         // ************ //
@@ -706,8 +705,11 @@ void sc_settings_changed(midas::odb o) {
 
 int frontend_init() {
     // create ODB copy for settings
-    //settings.connect_and_fix_structure("/Equipment/Quads/Settings/");
-    odb m_settings("/Equipment/Quads/Settings", true);
+    // TODO: make this an option
+    // odb m_settings("/Equipment/Quads/Settings", true);
+    settings.connect_and_fix_structure("/Equipment/Quads/Settings/");
+    m_settings.connect("/Equipment/Quads/Settings");
+    m_variables.connect("/Equipment/Quads/Variables");
 
     // end and start of run
     install_begin_of_run(begin_of_run);
@@ -783,14 +785,17 @@ int frontend_init() {
 }
 
 int read_sc_event(char* pevent, [[maybe_unused]] int off) {
+
+    // TODO: make this an option
+    // odb m_settings("/Equipment/Quads/Settings", true);
+
     // read error for mux
     m_settings["Readout"]["MUX_ERROR"] = mup->read_register_ro(MUSIP_MUX_ERROR_REGISTER_R);
 
-    odb m_settings("/Equipment/Quads/Settings", true);
 
-// *************************************
-// ************* DAQ BANKS  ************
-// *************************************
+    // *************************************
+    // ************* DAQ BANKS  ************
+    // *************************************
     // fill SSFE bank
     ssfe_banks.clear();
     for (uint32_t febIDx = 0; febIDx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); febIDx++) {
@@ -921,10 +926,10 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
     readout_banks.push_back(noverflow);
     readout_banks.push_back(nout);
 
+
     // *************************************
     // ************ MUPIX BANKS  ***********
     // *************************************
-
     // fill matrix bank
     matrix_banks.clear();
     for (uint32_t febIDx = 0; febIDx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); febIDx++) {
@@ -1003,10 +1008,9 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
     }
 
 
-// *************************************
-// ************ MUTRIG BANKS ***********
-// *************************************
-
+    // *************************************
+    // ************ MUTRIG BANKS ***********
+    // *************************************
     // fill counter banks
     counters_XXCH.clear();
     counters_XXCF.clear();
@@ -1023,7 +1027,7 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
         bool FEBsIsMutrig = m_settings["DAQ"]["Links"]["FEBsMutrig"][febIDx];
         if (FEBsIsMutrig)
            febSSIDx++;
-	else
+        else
            continue;
         if (FEBActive) {
 
@@ -1080,7 +1084,7 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
         int rpc_ret = -17;
         if (FEBsIsMutrig)
            febSSIDx++;
-	    else
+        else
            continue;
 
         if (FEBActive)
@@ -1252,20 +1256,20 @@ int read_sc_event(char* pevent, [[maybe_unused]] int off) {
 }
 
 EQUIPMENT equipment[] = {{
-                             "Quads",                           /* equipment name */
-                             {300, 0,                             /* event ID, trigger mask */
-                              "SYSTEM",                         /* event buffer */
-                              EQ_PERIODIC,                      /* equipment type */
-                              0,                                /* event source */
-                              "MIDAS",                          /* format */
-                              TRUE,                             /* enabled */
-                              RO_RUNNING | RO_STOPPED | RO_ODB, /* read always, except during
-                                                                   transistions and update ODB */
-                              1000,                             /* read every 1 sec */
-                              0, /* stop run after this event limit */
-                              0, /* number of sub events */
-                              1, /* log history every event */
-                              "", "", ""},
-                             read_sc_event, /* readout routine */
-                         },
-                         {""}};
+        "Quads",                           /* equipment name */
+        {300, 0,                             /* event ID, trigger mask */
+        "SYSTEM",                         /* event buffer */
+        EQ_PERIODIC,                      /* equipment type */
+        0,                                /* event source */
+        "MIDAS",                          /* format */
+        TRUE,                             /* enabled */
+        RO_RUNNING | RO_STOPPED | RO_ODB, /* read always, except during
+                                            transistions and update ODB */
+        1000,                             /* read every 1 sec */
+        0, /* stop run after this event limit */
+        0, /* number of sub events */
+        1, /* log history every event */
+        "", "", ""},
+        read_sc_event, /* readout routine */
+    }, {""}
+};

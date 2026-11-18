@@ -5,7 +5,7 @@ if [[ ! -f /sys/bus/pci/devices/0000\:$device/config ]]
 then
     echo "PCIE configuration device file $file does not exist, something is wrong"
 else
-    echo 1 > /sys/bus/pci/devices/0000:$device/remove
+    echo 1 > /sys/bus/pci/devices/$device/remove
     sleep 1
 fi
 

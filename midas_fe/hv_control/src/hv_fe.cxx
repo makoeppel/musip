@@ -22,7 +22,7 @@
 /*-- Globals -------------------------------------------------------*/
 
 /* The frontend name (client name) as seen by other MIDAS clients   */
-const char *frontend_name = "HV Frontend";
+const char *frontend_name = "HV Frontend MuTrig";
 /* The frontend file name, don't change it */
 const char *frontend_file_name = __FILE__;
 
@@ -36,21 +36,21 @@ int hv_read2(char *pevent, int off);
 
 EQUIPMENT equipment[] = {
 
-   {"HV Quads",                       // equipment name
-      {140, 0,                  // event ID, trigger mask
-         "SYSTEM",              // event buffer
-         EQ_PERIODIC,           // equipment type
-         0,                     // event source
-         "MIDAS",               // format
-         TRUE,                  // enabled
-         RO_RUNNING,            // only generate events when running
-         60000,                 // read full event every 60 sec
-         10,                    // read one value every 10 msec
-         0,                     // number of sub events
-         1,                     // log history every second
-         "", "", ""} ,
-      hv_read,                  // readout routine
-   },
+   //{"HV Quads",                       // equipment name
+   //   {140, 0,                  // event ID, trigger mask
+   //      "SYSTEM",              // event buffer
+   //      EQ_PERIODIC,           // equipment type
+   //      0,                     // event source
+   //      "MIDAS",               // format
+   //      TRUE,                  // enabled
+   //      RO_RUNNING,            // only generate events when running
+   //      60000,                 // read full event every 60 sec
+   //      10,                    // read one value every 10 msec
+   //      0,                     // number of sub events
+   //      1,                     // log history every second
+   //      "", "", ""} ,
+   //   hv_read,                  // readout routine
+   //},
 
    {"HV Scintillators",                  // equipment name
       {141, 0,                  // event ID, trigger mask
@@ -88,12 +88,12 @@ INT frontend_init()
 {
    /*---- set correct ODB device addresses ----*/
 
-   auto mupixHv = new mdev_hv4("HV Quads");
-   mupixHv->set_submaster("mscb382.psi.ch");
-   mupixHv->add_card(  1,  {"none0", "quad 1", "quad 2", "quad 3"}, 35);
-   mupixHv->add_card(  2,  {"quad 0", "none1", "none2",  "none3"},  35);
+   //auto mupixHv = new mdev_hv4("HV Quads");
+   //mupixHv->set_submaster("mscb382.psi.ch");
+   //mupixHv->add_card(  1,  {"none0", "quad 1", "quad 2", "quad 3"}, 35);
+   //mupixHv->add_card(  2,  {"quad 0", "none1", "none2",  "none3"},  35);
 
-   mdev_table.push_back(mupixHv);
+   //mdev_table.push_back(mupixHv);
 
 
    auto ttiHv = new mdev_tti_ql564p("HV Scintillators");
@@ -111,8 +111,8 @@ INT frontend_init()
 
    // setup ODB and initialize all drivers
    try {
-      mdev::mdev_odb_setup(mdev_table);
-      mdev::mdev_init(mdev_table);
+      //mdev::mdev_odb_setup(mdev_table);
+      //mdev::mdev_init(mdev_table);
 
       mdev::mdev_odb_setup(mdev_table2);
       mdev::mdev_init(mdev_table2);
@@ -141,7 +141,7 @@ int hv_loop()
    try {
 
       // call loop functions of all devices
-      mdev::mdev_loop(mdev_table);
+      //mdev::mdev_loop(mdev_table);
       mdev::mdev_loop(mdev_table2);
 
    } catch (mexception& e) {
