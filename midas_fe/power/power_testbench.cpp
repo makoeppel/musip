@@ -70,6 +70,7 @@ INT read_hameg_power(char* pevent, INT off, std::string eq_name, std::string lvh
 
 INT read_hameg_power0(char* pevent, INT off);
 INT read_hameg_power1(char* pevent, INT off);
+INT read_hameg_power2(char* pevent, INT off);
 
 INT read_power(float* pdata, const std::string& eqn);
 
@@ -110,6 +111,23 @@ EQUIPMENT equipment[] = {
          1,                                  /* log history every event */
          "", "", ""},                        /* device driver list */
         read_hameg_power1,
+    },
+
+    {
+        "LVSUPPLY2",                         /* equipment name */
+        {122, 0,                             /* event ID, trigger mask */
+         "SYSTEM",                           /* event buffer */
+         EQ_PERIODIC,                        /* equipment type */
+         0,                                  /* event source */
+         "MIDAS",                            /* format */
+         TRUE,                               /* enabled */
+         RO_STOPPED | RO_RUNNING | RO_PAUSE, /* all, but not write to odb */
+         1000,                               /* read every 10 sec */
+         0,                                  /* stop run after this event limit */
+         0,                                  /* number of sub events */
+         1,                                  /* log history every event */
+         "", "", ""},                        /* device driver list */
+        read_hameg_power2,
     },
 
     {""}  // why is there actually this empty one here? FW
@@ -302,6 +320,10 @@ INT read_hameg_power0(char* pevent, INT off) {
 
 INT read_hameg_power1(char* pevent, INT off) {
     return read_hameg_power(pevent, off, "LVSUPPLY1", "1");
+}
+
+INT read_hameg_power2(char* pevent, INT off) {
+    return read_hameg_power(pevent, off, "LVSUPPLY2", "1");
 }
 
 INT frontend_loop() { return SUCCESS; }
