@@ -107,6 +107,10 @@
     {
       "device": "LVSUPPLY0",
       "indices": [0, 1, 2, 3]
+    },
+    {
+      "device": "LVSUPPLY2",
+      "indices": [0, 1, 2, 3]
     }
   ],
   "HV": [
@@ -114,6 +118,10 @@
       "device": "HV Scintillators",
       "setStateName": "Settings/Output On",
       "indices": [0]
+    },
+    {
+      "device": "SCSHV20",
+      "indices": [0, 2]
     }
   ]
 }

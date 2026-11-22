@@ -101,17 +101,23 @@ function init_HVTable(config_url){
         tr.appendChild(makeCell('' + index + ''));
 
         //this is for the SCSHV boxes at PSI
-        var statePath = '/Equipment/' + device +  '/Variables/Current[' + index + ']';//'/Variables/ChStatus[' + index + ']';
-        var statePath = '/Equipment/' + device +  '/Settings/Output On[' + index + ']';
+        var statePath = null;
+	if (device == 'HV Scintillators')
+            statePath = '/Equipment/' + device +  '/Settings/Output On[' + index + ']';
+	else
+            //statePath = '/Equipment/' + device +  '/Variables/Current[' + index + ']';//'/Variables/ChStatus[' + index + ']';
+            statePath = '/Equipment/' + device +  '/Variables/Demand[' + index + ']';//'/Variables/ChStatus[' + index + ']';
 
         var setStatePath = null;// '/Equipment/' + device + '/Variables/ChStatus[' + index + ']'; //null; 
-        var setStatePath = null;// '/Equipment/' + device + '/Variables/ChStatus[' + index + ']'; //null;
-	      if(setStateName != null){
-          setStatePath = '/Equipment/' + device + setStateName+'[' + index + ']';
+	if(setStateName != null){
+          setStatePath = '/Equipment/' + device + '/' + setStateName+'[' + index + ']';
         }
         var demandVPath = '/Equipment/' + device + '/Variables/Demand[' + index + ']';
-        //var voltagePath = '/Equipment/' + device + '/Variables/Measured[' + index + ']';
-        var voltagePath = '/Equipment/' + device + '/Variables/Voltage[' + index + ']';
+	var voltagePath = null;
+	if (device == 'HV Scintillators')
+            voltagePath = '/Equipment/' + device + '/Variables/Voltage[' + index + ']';
+	else
+            voltagePath = '/Equipment/' + device + '/Variables/Measured[' + index + ']';
         var currentLimitPath = '/Equipment/' + device + '/Settings/Current Limit[' + index + ']';
         var currentPath = '/Equipment/' + device + '/Variables/Current[' + index + ']';
         var descPath = '/Equipment/' + device + '/Settings/Names[' + index + ']';
