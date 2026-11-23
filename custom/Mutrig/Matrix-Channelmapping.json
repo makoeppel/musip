@@ -75,7 +75,11 @@
     "forward:SIG_Y_8_A": 62,
     "forward:SIG_Y_8_B": 63,
     "backward:M:1": 64,
-    "backward:M:2": 65
+    "backward:M:2": 65,
+    "backward:M:3": 66,
+    "backward:M:4": 67,
+    "backward:M:5": 68,
+    "backward:M:6": 69
   },
   "fixedPlots": [
     {

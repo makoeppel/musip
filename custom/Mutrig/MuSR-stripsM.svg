@@ -24,9 +24,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:document-units="mm"
      showgrid="false"
-     inkscape:zoom="0.5280409"
-     inkscape:cx="139.19376"
-     inkscape:cy="190.32617"
+     inkscape:zoom="1.4935252"
+     inkscape:cx="209.90607"
+     inkscape:cy="265.47928"
      inkscape:window-width="1920"
      inkscape:window-height="1009"
      inkscape:window-x="-8"
@@ -206,9 +206,9 @@
          style="font-size:18.6667px;writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect2);fill:#5f3f0e;stroke:#2b0000;stroke-width:0;stroke-opacity:0"><tspan
            x="107.5957"
            y="116.14261"
-           id="tspan1726"><tspan
+           id="tspan9731"><tspan
              style="fill:#000000"
-             id="tspan1724">11</tspan></tspan></text>
+             id="tspan9729">11</tspan></tspan></text>
     </pattern>
     <pattern
        xlink:href="#pattern2-0"
@@ -229,9 +229,9 @@
          style="font-size:18.6667px;writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect2-3);fill:#5f3f0e;stroke:#2b0000;stroke-width:0;stroke-opacity:0"><tspan
            x="107.5957"
            y="116.14261"
-           id="tspan1730"><tspan
+           id="tspan9735"><tspan
              style="fill:#000000"
-             id="tspan1728">11</tspan></tspan></text>
+             id="tspan9733">11</tspan></tspan></text>
     </pattern>
     <rect
        x="107.59652"
@@ -662,22 +662,6 @@
          id="title16-3">SIG_Y_4_B</title>
     </path>
   </g>
-  <path
-     id="M:2"
-     style="fill:#bab6a8;fill-opacity:1;stroke:#000000;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0"
-     d="M 62.644756,26.121403 V 73.716945 A 24.176433,23.925901 0 0 0 84.402599,49.925633 24.176433,23.925901 0 0 0 62.644756,26.121403 Z"
-     onclick="top.showMessage(evt)">
-    <title
-       id="title25718">M:2</title>
-  </path>
-  <path
-     id="M:1"
-     style="fill:#bab6a8;fill-opacity:1;stroke:#000000;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0"
-     d="M 58.411644,26.141764 V 73.737306 A 24.176433,23.925901 0 0 1 36.6538,49.945994 24.176433,23.925901 0 0 1 58.411644,26.141764 Z"
-     onclick="top.showMessage(evt)">
-    <title
-       id="title25720">M:1</title>
-  </path>
   <rect
      style="fill:none;stroke:#000000;stroke-width:1;stroke-linecap:round;stroke-linejoin:round"
      id="rect1596"
@@ -692,4 +676,58 @@
      height="99.452988"
      x="113.65514"
      y="0.27910599" />
+  <path
+     style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
+     d="m 224.28711,223.23242 h -77.70117 c 12.97346,30.46385 42.5356,52.33132 77.70117,54.0586 z"
+     transform="scale(0.26458333)"
+     id="M:5"
+     onclick="top.showMessage(evt)">
+    <title
+       id="title9585">M:5</title>
+  </path>
+  <path
+     style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
+     d="m 310.77148,223.23242 h -77.70312 v 54.0586 c 35.16613,-1.72654 64.72928,-23.59443 77.70312,-54.0586 z"
+     transform="scale(0.26458333)"
+     id="M:6"
+     onclick="top.showMessage(evt)">
+    <title
+       id="title9587">M:6</title>
+  </path>
+  <path
+     style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
+     d="m 233.06836,214.06055 h 81.03906 c 2.41957,-8.05977 3.72287,-16.59124 3.72852,-25.41407 -1.9e-4,-8.78365 -1.28779,-17.27916 -3.68164,-25.30859 h -81.08594 z"
+     transform="scale(0.26458333)"
+     id="M:4"
+     onclick="top.showMessage(evt)">
+    <title
+       id="title9589">M:4</title>
+  </path>
+  <path
+     style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
+     d="m 143.2207,163.33789 c -2.39928,8.02904 -3.6938,16.52392 -3.69922,25.30859 0.006,8.8227 1.30903,17.3544 3.72852,25.41407 h 81.03711 v -50.72266 z"
+     transform="scale(0.26458333)"
+     id="M:3"
+     onclick="top.showMessage(evt)">
+    <title
+       id="title9595">M:3</title>
+  </path>
+  <path
+     style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
+     d="m 224.28711,100 c -35.12452,1.72525 -64.65725,23.54506 -77.6543,53.95312 h 77.6543 z"
+     transform="scale(0.26458333)"
+     id="M:1"
+     onclick="top.showMessage(evt)">
+    <title
+       id="title9591">M:1</title>
+  </path>
+  <path
+     style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
+     d="m 233.06836,99.947266 v 54.005854 h 77.67969 c -12.9852,-30.43513 -42.53247,-52.28025 -77.67969,-54.005854 z"
+     transform="scale(0.26458333)"
+     id="M:2"
+     onclick="top.showMessage(evt)">
+    <title
+       id="title9593">M:2</title>
+  </path>
 </svg>
