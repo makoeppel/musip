@@ -680,19 +680,19 @@
      style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
      d="m 224.28711,223.23242 h -77.70117 c 12.97346,30.46385 42.5356,52.33132 77.70117,54.0586 z"
      transform="scale(0.26458333)"
-     id="M:5"
+     id="M:3_A"
      onclick="top.showMessage(evt)">
     <title
-       id="title9585">M:5</title>
+       id="title9585">M:3_A</title>
   </path>
   <path
      style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
      d="m 310.77148,223.23242 h -77.70312 v 54.0586 c 35.16613,-1.72654 64.72928,-23.59443 77.70312,-54.0586 z"
      transform="scale(0.26458333)"
-     id="M:6"
+     id="M:3_B"
      onclick="top.showMessage(evt)">
     <title
-       id="title9587">M:6</title>
+       id="title9587">M:3_B</title>
   </path>
   <path
      style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
@@ -707,27 +707,27 @@
      style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
      d="m 143.2207,163.33789 c -2.39928,8.02904 -3.6938,16.52392 -3.69922,25.30859 0.006,8.8227 1.30903,17.3544 3.72852,25.41407 h 81.03711 v -50.72266 z"
      transform="scale(0.26458333)"
-     id="M:3"
+     id="M:2_A"
      onclick="top.showMessage(evt)">
     <title
-       id="title9595">M:3</title>
+       id="title9595">M:2_B</title>
   </path>
   <path
      style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
      d="m 224.28711,100 c -35.12452,1.72525 -64.65725,23.54506 -77.6543,53.95312 h 77.6543 z"
      transform="scale(0.26458333)"
-     id="M:1"
+     id="M:1_A"
      onclick="top.showMessage(evt)">
     <title
-       id="title9591">M:1</title>
+       id="title9591">M:1_A</title>
   </path>
   <path
      style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
      d="m 233.06836,99.947266 v 54.005854 h 77.67969 c -12.9852,-30.43513 -42.53247,-52.28025 -77.67969,-54.005854 z"
      transform="scale(0.26458333)"
-     id="M:2"
+     id="M:1_B"
      onclick="top.showMessage(evt)">
     <title
-       id="title9593">M:2</title>
+       id="title9593">M:1_B</title>
   </path>
 </svg>
