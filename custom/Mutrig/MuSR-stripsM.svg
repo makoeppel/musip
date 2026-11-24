@@ -698,10 +698,10 @@
      style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
      d="m 233.06836,214.06055 h 81.03906 c 2.41957,-8.05977 3.72287,-16.59124 3.72852,-25.41407 -1.9e-4,-8.78365 -1.28779,-17.27916 -3.68164,-25.30859 h -81.08594 z"
      transform="scale(0.26458333)"
-     id="M:4"
+     id="M:2_B"
      onclick="top.showMessage(evt)">
     <title
-       id="title9589">M:4</title>
+       id="title9589">M:2_B</title>
   </path>
   <path
      style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
@@ -710,7 +710,7 @@
      id="M:2_A"
      onclick="top.showMessage(evt)">
     <title
-       id="title9595">M:2_B</title>
+       id="title9595">M:2_A</title>
   </path>
   <path
      style="fill:#bab6a8;stroke:#000000;stroke-width:3.45019;stroke-linecap:round;stroke-linejoin:round;fill-opacity:1"
