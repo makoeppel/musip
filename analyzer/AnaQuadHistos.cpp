@@ -37,7 +37,7 @@ void AnaQuadHistos::BeginRun(TARunInfo* runinfo) {
 
     /////////  2D histos  ///////////
     h_rate_per_channel = pPlotCollection_->getOrCreateHistogram2DF("h_rate_per_channel", 24, -0.5, 24 - 0.5, 2048, -0.5, 10000 - 0.5, error);
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 24; i++) {
         mask_files.push_back({});
         char quadIDString[256];
         std::string directoryName = std::string("");
@@ -108,28 +108,7 @@ void AnaQuadHistos::BeginRun(TARunInfo* runinfo) {
         char quadIDString[256];
         std::string directoryName = std::string("");
         // Create a name from the 6 chip IDs
-	switch (i) {
-	case 0:
-		snprintf(quadIDString, sizeof(quadIDString), "00016_00017_00018_00019");
-		break;
-	case 1:
-		snprintf(quadIDString, sizeof(quadIDString), "00010_00011_00002_00003");
-		break;
-	case 2:
-		snprintf(quadIDString, sizeof(quadIDString), "00008_00009_00020_00021");
-		break;
-	case 3:
-		snprintf(quadIDString, sizeof(quadIDString), "00006_00007_00004_00005");
-		break;
-	case 4:
-		snprintf(quadIDString, sizeof(quadIDString), "00022_00023_00000_00001");
-		break;
-	case 5:
-		snprintf(quadIDString, sizeof(quadIDString), "00012_00013_00014_00015");
-		break;
-	default:
-		break;
-	}
+	snprintf(quadIDString, sizeof(quadIDString), "%05i_%05i_%05i_%05i", 0+i*4, 1+i*4, 2+i*4, 3+i*4);
         combinedHitmap.push_back(pPlotCollection_->getOrCreateHistogram2DF(
             directoryName + "combined_hitmap_" + quadIDString, 
             512, -0.5, 511.5,   // 2 * 256 columns
@@ -151,35 +130,35 @@ std::tuple<uint32_t, uint32_t> AnaQuadHistos::get_quad_global_col_row(pixelhit h
     float combinedCol = hit.col();
     float combinedRow = hit.row();
     switch (hit.chipid()) {
-	case 16:
+	case 0:
 		chipPosition = 0;
 		layer = 0;
 		break;
-	case 17:
+	case 1:
 		chipPosition = 1;
 		layer = 0;
 		break;
-	case 18:
-		chipPosition = 2;
-		layer = 0;
-		break;
-	case 19:
-		chipPosition = 3;
-		layer = 0;
-		break;
-	case 10:
-		chipPosition = 2;
-		layer = 1;
-		break;
-	case 11:
-		chipPosition = 3;
-		layer = 1;
-		break;
 	case 2:
+		chipPosition = 2;
+		layer = 0;
+		break;
+	case 3:
+		chipPosition = 3;
+		layer = 0;
+		break;
+	case 6:
+		chipPosition = 2;
+		layer = 1;
+		break;
+	case 7:
+		chipPosition = 3;
+		layer = 1;
+		break;
+	case 4:
 		chipPosition = 0;
 		layer = 1;
 		break;
-	case 3:
+	case 5:
 		chipPosition = 1;
 		layer = 1;
 		break;
@@ -191,59 +170,59 @@ std::tuple<uint32_t, uint32_t> AnaQuadHistos::get_quad_global_col_row(pixelhit h
 		chipPosition = 1;
 		layer = 2;
 		break;
-	case 20:
+	case 10:
 		chipPosition = 2;
 		layer = 2;
 		break;
-	case 21:
+	case 11:
 		chipPosition = 3;
 		layer = 2;
-		break;
-	case 6:
-		chipPosition = 2;
-		layer = 3;
-		break;
-	case 7:
-		chipPosition = 3;
-		layer = 3;
-		break;
-	case 4:
-		chipPosition = 0;
-		layer = 3;
-		break;
-	case 5:
-		chipPosition = 1;
-		layer = 3;
-		break;
-	case 22:
-		chipPosition = 2;
-		layer = 4;
-		break;
-	case 23:
-		chipPosition = 3;
-		layer = 4;
-		break;
-	case 0:
-		chipPosition = 0;
-		layer = 4;
-		break;
-	case 1:
-		chipPosition = 1;
-		layer = 4;
-		break;
-	case 12:
-		chipPosition = 0;
-		layer = 5;
-		break;
-	case 13:
-		chipPosition = 1;
-		layer = 5;
 		break;
 	case 14:
 		chipPosition = 2;
-		layer = 5;
+		layer = 3;
 		break;
 	case 15:
+		chipPosition = 3;
+		layer = 3;
+		break;
+	case 12:
+		chipPosition = 0;
+		layer = 3;
+		break;
+	case 13:
+		chipPosition = 1;
+		layer = 3;
+		break;
+	case 18:
+		chipPosition = 2;
+		layer = 4;
+		break;
+	case 19:
+		chipPosition = 3;
+		layer = 4;
+		break;
+	case 16:
+		chipPosition = 0;
+		layer = 4;
+		break;
+	case 17:
+		chipPosition = 1;
+		layer = 4;
+		break;
+	case 20:
+		chipPosition = 0;
+		layer = 5;
+		break;
+	case 21:
+		chipPosition = 1;
+		layer = 5;
+		break;
+	case 22:
+		chipPosition = 2;
+		layer = 5;
+		break;
+	case 23:
 		chipPosition = 3;
 		layer = 5;
 		break;
