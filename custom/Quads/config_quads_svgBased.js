@@ -15,7 +15,7 @@ const setups = {
         features: ["keithley", "cooling"],
 	n_quads: 6,
 	//Titles:
-	lv_supply_0_title: "LV SUPPLY 0: FEB & MuTrig",
+	lv_supply_0_title: "LV SUPPLY 0: FEBs,
 	lv_supply_1_title: "LV SUPPLY 1: Quads & HV Box",
 	hv_supply_title: "HV Box & Keithely HV supplies",
 	//Channels:
