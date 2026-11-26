@@ -237,8 +237,24 @@ function init_boardtable(){
                 for (let board = 0; board < boardsPerFeb; board++) {
                     // Create a new row
                     var row = document.createElement('tr');    
-                    row.innerHTML = `
-                        <td>${feb} : ${febID}.${board}</td>
+                    row.innerHTML = ``;
+                    if (board == 0)
+                        row.innerHTML += `
+                            <td>${feb} : ${febID}.${board} : Positron</td>
+                            `;
+                    else if (board == 1)
+                        row.innerHTML += `
+                            <td>${feb} : ${febID}.${board} : Top</td>
+                            `;
+                    else if (board == 2)
+                        row.innerHTML += `
+                            <td>${feb} : ${febID}.${board} : M</td>
+                            `;
+                    else
+                        row.innerHTML += `
+                            <td>${feb} : ${febID}.${board}</td>
+                            `;
+                    row.innerHTML += `
                         <td style="text-align: center"><div class="modbvalue" name="BoardID" data-board-index="${feb * boardsPerFeb + board}" style="width:80px; height: 20px;">Invalid</div></td>
                         <!-- CheckBox for ASIC mask, per asic -->
                         <!-- CheckBox for LVDS mask, per asic -->
