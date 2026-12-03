@@ -603,7 +603,7 @@ int MuTRiG_lapse_update(FEBSlowcontrolInterface& feb_sc, midas::odb m_settings) 
     const uint32_t low = boundary.size() > 0 ? boundary[0] : 0;
     const uint32_t high = boundary.size() > 1 ? boundary[1] : 0;
     const uint32_t counter = (1u << 31) | (low & 0x7fff) | ((high & 0x7fff) << 15);
-    const uint32_t delay = dummy["lapse_delay"];
+    const uint32_t delay = (int) dummy["lapse_delay"];
     const uint32_t replace_latency = dummy["lapse_replace_latency"];
 
     for (uint32_t febIDx = 0; febIDx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); ++febIDx) {
@@ -1393,6 +1393,8 @@ int InitFEBs(FEBSlowcontrolInterface& feb_sc, midas::odb m_settings) {
     for (uint32_t febIDx = 0; febIDx < m_settings["DAQ"]["Links"]["FEBsActive"].size(); febIDx++) {
         bool FEBActive = m_settings["DAQ"]["Links"]["FEBsActive"][febIDx];
         bool FEBsIsMutrig = m_settings["DAQ"]["Links"]["FEBsMutrig"][febIDx];
+        if (!FEBActive)
+            continue;
         if (FEBsIsMutrig) {
             feb_sc.FEB_write(febIDx, MUTRIG_CTRL_DP_REGISTER_W, 0x0FFFFFFF);
             feb_sc.FEB_write(febIDx, MUTRIG_CTRL_DUMMY_REGISTER_W, 0x0);
@@ -1404,8 +1406,6 @@ int InitFEBs(FEBSlowcontrolInterface& feb_sc, midas::odb m_settings) {
             feb_sc.FEB_write(febIDx, MUTRIG_CTRL_LAPSE_DELAY_W, delay);
 
         }
-        if (!FEBActive)
-            continue;
         // set FPGA ID
         feb_sc.FEB_write(febIDx, FPGA_ID_REGISTER_RW, febIDx);
         vector<uint32_t> data(1);
@@ -1442,10 +1442,10 @@ int InitFEBs(FEBSlowcontrolInterface& feb_sc, midas::odb m_settings) {
     }
     feb_sc.write_register(SWB_LOOKUP_CTRL_REGISTER_W, 0x0);
 
-    MuTRiG_energy_update(feb_sc, m_settings);
-    MuTRiG_lapse_update(feb_sc, m_settings);
-    MuTRiG_resetskew(feb_sc, m_settings);
-    MuTRiG_dummy_data(feb_sc, m_settings);
+    //MuTRiG_energy_update(feb_sc, m_settings);
+    //MuTRiG_lapse_update(feb_sc, m_settings);
+    //MuTRiG_resetskew(feb_sc, m_settings);
+    //MuTRiG_dummy_data(feb_sc, m_settings);
 
     return FE_SUCCESS;
 }
