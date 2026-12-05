@@ -5,6 +5,7 @@
 *.order
 *.ko
 *.symvers
-.tmp_versions/
+.tmp_versions/custom
+root_output_files/
 mudaq.mod
 mudaq.mod.c

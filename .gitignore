@@ -3,3 +3,5 @@ install/
 quartus-build*/
 __pycache__/
 online/
+output/
+root_output_files/

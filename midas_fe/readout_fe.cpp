@@ -67,48 +67,8 @@ uint32_t cnt_loop = 0;
 mudaq::DmaMudaqDevice* mup = nullptr;
 mudaq::DmaMudaqDevice::DataBlock block;
 std::vector<uint32_t> lvds_banks;
+// TODO: make this an option
 midas::odb m_settings;
-
-static void print_swb_counters(mudaq::DmaMudaqDevice& mu) {
-    // counter / rate
-    // 0-3: input link subheader cnt / rate
-    // 4-7: input link hit cnt / rate
-    // 8-11: input link package cnt / rate
-    // 12: mux word cnt / rate
-    printf("Input subheader (cnt / rate (Hz))\n");
-    for (int i = 0; i <= 3; ++i) {
-        mu.write_register(SWB_COUNTER_REGISTER_W, i);
-        uint32_t cnt = mu.read_register_ro(SWB_COUNTER_REGISTER_R);
-        uint32_t rate = 0;
-        printf("Link:%i %i / %i\n", i, cnt, rate);
-    }
-    printf("Input hit (cnt / rate (Hz))\n");
-    for (int i = 4; i <= 7; ++i) {
-        mu.write_register(SWB_COUNTER_REGISTER_W, i);
-        uint32_t cnt = mu.read_register_ro(SWB_COUNTER_REGISTER_R);
-        uint32_t rate = 0;
-        printf("Link:%i %i / %i\n", i, cnt, rate);
-    }
-    printf("Input package (cnt / rate (Hz))\n");
-    for (int i = 8; i <= 11; ++i) {
-        mu.write_register(SWB_COUNTER_REGISTER_W, i);
-        uint32_t cnt = mu.read_register_ro(SWB_COUNTER_REGISTER_R);
-        uint32_t rate = 0;
-        printf("Link:%i %i / %i\n", i, cnt, rate);
-    }
-    mu.write_register(SWB_COUNTER_REGISTER_W, 12);
-    uint32_t cnt = mu.read_register_ro(SWB_COUNTER_REGISTER_R);
-    uint32_t rate = 0;
-    printf("MUX out (cnt / rate (Hz)):%i / %i\n", cnt, rate);
-
-    printf("DMA hit cnt out: %i \n",
-           mu.read_register_ro(EVENT_BUILD_IDLE_NOT_HEADER_R) * 4);  // hit cnt to DMA
-    printf("DMA hit rate out: %i \n",
-           mu.read_register_ro(EVENT_BUILD_TAG_FIFO_FULL_R));  // fifo rate to DMA
-    printf("DMA skip hit cnt: %i \n",
-           mu.read_register_ro(EVENT_BUILD_SKIP_EVENT_DMA_R) * 4);  // hit drop DMA busy
-    printf("DMA FIFO full: %i \n", mu.read_register_ro(BUFFER_STATUS_REGISTER_R));  // fifo full cnt
-}
 
 uint64_t generate_random_pixel_hit_swb(bool print) {
     uint8_t chipID = rand() % 16;// 0 to 15
@@ -166,9 +126,10 @@ int init_mudaq(mudaq::MudaqDevice& mu) {
 int begin_of_run() {
     // setup  state register
     readout_state_regs = 0;
-
     // get copy of setting
     m_settings.connect("/Equipment/Quads/Settings");
+    // TODO: make this an option
+    // midas::odb m_settings("/Equipment/Quads/Settings", true);
 
 #ifdef NO_A10_BOARD
 
@@ -215,7 +176,19 @@ int begin_of_run() {
 }
 
 int end_of_run() {
+
+    mudaq::DmaMudaqDevice& mu = *mup;
+    // disable dma
+    mu.disable();
+    // stop readout
+    mu.write_register(RESET_REGISTER_W, reset_regs);
+    mu.write_register(DATAGENERATOR_DIVIDER_REGISTER_W, 0x0);
+    mu.write_register(GET_N_DMA_WORDS_REGISTER_W, 0x0);
+
+    // release reset
+    mu.write_register_wait(RESET_REGISTER_W, 0x0, 100);
     return SUCCESS;
+
 }
 
 int frontend_exit_user() {
@@ -262,33 +235,21 @@ int create_midas_events(const uint64_t* hits, size_t nHits, int rbh) {
     uint64_t* data = nullptr;
     std::string bank_name = "H000";
     bk_create(bankHeader, bank_name.c_str(), TID_UINT32, reinterpret_cast<void**>(&data));
-    size_t nFF = 0, nSH = 0, nH = 0;
+    size_t nFF = 0, nH = 0;
     for(size_t i = 0; i < nHits; i++) {
         auto hit = hits[i];
 
-        if(hit == UINT64_MAX) {
-            // filler
+        if(hit == UINT64_MAX || hit == 0) {
+            // filler or strange SMA hits
             nFF += 1;
             continue;
         }
-        if((hit >> 62) == 0b11) {
-            // debug
-            nFF += 1;
-            //continue;
-        }
-        if((hit >> 62) == 0b00) {
-            // subheaders
-            nSH += 1;
-            //continue;
-        }
-        else {
-            nH += 1;
-        }
+        nH += 1;
 
         *data = hit;
         data += 1;
     }
-    if(nSH > 0 || nH > 0) printf("create_midas_events: nFF = %d, nSH = %d, nHits = %d\n", nFF, nSH, nH);
+    //if(nH > 0) printf("create_midas_events: nFF = %d, nHits = %d\n", nFF, nH);
     bk_close(bankHeader, data);
 
     eventHeader->data_size = bk_size(bankHeader);
@@ -328,10 +289,8 @@ int read_stream_thread(void*) {
         int readout_enabled_cur = is_readout_thread_enabled() && readout_enabled();
         if(readout_enabled_prev == 1 && readout_enabled_cur == 0) {
             // stop generator
-            printf("read_stream_thread: stop generator\n");
-            //mu.write_register(SWB_READOUT_STATE_REGISTER_W, 0);
-            //mu.write_register(DATAGENERATOR_DIVIDER_REGISTER_W, 0);
-            //mu.write_register(SWB_GENERIC_MASK_REGISTER_W, 0);
+            printf("read_stream_thread: end of run\n");
+            readout_enabled_prev = readout_enabled_cur;
         }
         if(!readout_enabled() || !is_readout_thread_enabled()) {
             // wait for dma flush
@@ -352,6 +311,7 @@ int read_stream_thread(void*) {
         if(readout_enabled_prev == 0 && readout_enabled_cur == 1) {
             // enable dma while running
             printf("read_stream_thread: enable DMA\n");
+            rb_wptr = rb_rptr = 0;
             mu.write_register(DMA_REGISTER_W, 1);
         }
         readout_enabled_prev = readout_enabled_cur;
@@ -420,7 +380,7 @@ int read_stream_thread(void*) {
         if ( SUCCESS == create_midas_events(hits, sizeof(hits)/sizeof(hits[0]), rbh) ) {
             auto clock_end_create_event = std::chrono::steady_clock::now();
             auto dma_time = std::chrono::duration<double>(clock_end - clock_start).count();
-            printf("nHits %i time %i\n", sizeof(hits)/sizeof(hits[0]), dma_time);
+            //printf("nHits %i time %i\n", sizeof(hits)/sizeof(hits[0]), dma_time);
             m_settings["Readout"]["HitRate"] = (double) sizeof(hits)/sizeof(hits[0]) / (dma_time / 1e6);
         }
     }
@@ -435,6 +395,7 @@ int read_stream_thread(void*) {
 
 int frontend_init() {
 
+    // TODO: make this an option
     // get copy of setting
     m_settings.connect("/Equipment/Quads/Settings");
 
@@ -478,20 +439,20 @@ int frontend_init() {
 }
 
 EQUIPMENT equipment[] = {{
-                             "Readout",     /* equipment name */
-                             {eventID_data, 0, /* event ID, trigger mask */
-                              "SYSTEM",        /* event buffer */
-                              EQ_USER,         /* equipment type */
-                              0,               /* event source */
-                              "MIDAS",         /* format */
-                              TRUE,            /* enabled */
-                              RO_RUNNING,      /* read always, except during
-                                                  transistions and update ODB */
-                              1000,            /* read every 1 sec */
-                              0,               /* stop run after this event limit */
-                              0,               /* number of sub events */
-                              0,               /* log history every event */
-                              "", "", ""},
-                             NULL, /*  routine */
-                         },
-                         {""}};
+        "Readout",     /* equipment name */
+        {eventID_data, 0, /* event ID, trigger mask */
+        "SYSTEM",        /* event buffer */
+        EQ_USER,         /* equipment type */
+        0,               /* event source */
+        "MIDAS",         /* format */
+        TRUE,            /* enabled */
+        RO_RUNNING,      /* read always, except during
+                            transistions and update ODB */
+        1000,            /* read every 1 sec */
+        0,               /* stop run after this event limit */
+        0,               /* number of sub events */
+        0,               /* log history every event */
+        "", "", ""},
+        NULL, /*  routine */
+    }, {""}
+};
